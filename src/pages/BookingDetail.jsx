@@ -84,7 +84,7 @@ export default function BookingDetail() {
       ) : error || !booking ? (
         <div className="bg-card rounded-xl border border-border p-8 text-center">
           <p className="text-destructive">{error || "Booking not found."}</p>
-          <Link to="/" className="text-accent text-sm hover:underline mt-3 inline-block">
+          <Link to="/" className="text-brand text-sm hover:underline mt-3 inline-block">
             Return to dashboard
           </Link>
         </div>
@@ -147,7 +147,7 @@ export default function BookingDetail() {
           {Number(booking.discount_amount || 0) > 0 && (
             <div className="bg-card rounded-2xl border border-border p-5">
               <h3 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
-                <Tag className="w-4 h-4 text-accent" /> Price Breakdown
+                <Tag className="w-4 h-4 text-brand" /> Price Breakdown
               </h3>
               <dl className="space-y-2 text-sm">
                 <div className="flex justify-between">
@@ -210,7 +210,7 @@ export default function BookingDetail() {
             {/* Passengers */}
             <div className="bg-card rounded-2xl border border-border p-5">
               <h3 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
-                <Users className="w-4 h-4 text-accent" /> Passengers ({booking.num_passengers})
+                <Users className="w-4 h-4 text-brand" /> Passengers ({booking.num_passengers})
               </h3>
               <div className="space-y-2">
                 {booking.passengers?.map((p, i) => (
@@ -237,7 +237,7 @@ export default function BookingDetail() {
           {/* Passenger identification photo */}
           <div className="bg-card rounded-2xl border border-border p-5">
             <h3 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
-              <Users className="w-4 h-4 text-accent" /> Passenger Identification Photo
+              <Users className="w-4 h-4 text-brand" /> Passenger Identification Photo
             </h3>
             {booking.passenger_photo_uri ? (
               <PassengerPhoto fileUri={booking.passenger_photo_uri} />

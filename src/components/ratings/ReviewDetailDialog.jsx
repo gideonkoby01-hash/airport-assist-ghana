@@ -9,7 +9,7 @@ import { PACKAGE_LABELS, formatGHS } from "@/lib/packages";
 function Field({ label, value }) {
   return (
     <div>
-      <dt className="text-xs uppercase tracking-wide text-muted-foreground">{label}</dt>
+      <dt className="text-xs text-muted-foreground">{label}</dt>
       <dd className="text-sm text-foreground mt-0.5">{value || "—"}</dd>
     </div>
   );
@@ -57,7 +57,7 @@ export default function ReviewDetailDialog({ review, open, onOpenChange }) {
           </div>
 
           <div>
-            <p className="text-xs uppercase tracking-wide text-muted-foreground mb-1">Written feedback</p>
+            <p className="text-xs text-muted-foreground mb-1">Written feedback</p>
             <div className="rounded-xl border border-border p-3">
               {review.feedback ? (
                 <p className="text-sm text-foreground whitespace-pre-wrap break-words">{review.feedback}</p>

@@ -1,15 +1,16 @@
 import React from "react";
 import { cn } from "@/lib/utils";
 
-// A figure and what it means. The lead card (accent) is navy with a gold figure so the number that matters most
-// on a screen is found first; the others stay white and quiet.
-// "GHS 21,100.00": the amount carries the weight, the currency is a quiet prefix.
+// A figure and what it means. The figure is the point of the tile: set large and condensed in the display face (like a departures
+// board), with the label above it and the currency as a quiet prefix. The lead tile (accent) is filled with the theme's light green so
+// the number that matters most on a screen is found first; the others stay white with a fine green hairline.
+// "GHS 21,100.00": the amount carries the weight, the currency is small.
 function Figure({ value }) {
   const m = typeof value === "string" ? value.match(/^GHS\s+(.*)$/) : null;
   if (!m) return value;
   return (
     <>
-      <span className="text-[0.55em] font-medium opacity-60 mr-1.5 align-baseline">GHS</span>
+      <span className="text-[0.42em] font-semibold tracking-normal opacity-60 mr-1.5 align-[0.55em]">GHS</span>
       {m[1]}
     </>
   );
@@ -19,23 +20,17 @@ export default function StatCard({ label, value, sub = undefined, icon: Icon, ac
   return (
     <div
       className={cn(
-        "rounded-2xl border p-4 sm:p-5 flex flex-col justify-between gap-4 sm:gap-5 sm:min-h-[7.5rem]",
-        accent
-          ? "bg-primary border-primary text-primary-foreground col-span-2 sm:col-span-1"
-          : "bg-card border-border"
+        "min-w-0 rounded-xl p-4 sm:p-5 flex flex-col justify-between gap-5 sm:gap-7 sm:min-h-[8.75rem]",
+        accent ? "bg-accent text-accent-foreground col-span-2 sm:col-span-1" : "bg-card border border-border"
       )}
     >
-      <div className="flex items-center justify-between gap-3">
-        <p className={cn("text-[0.8rem] sm:text-sm font-medium", accent ? "text-primary-foreground/75" : "text-muted-foreground")}>{label}</p>
-        {Icon && (
-          <span className={cn("w-8 h-8 rounded-full flex items-center justify-center shrink-0", accent ? "bg-white/10 text-accent" : "bg-secondary text-muted-foreground")}>
-            <Icon className="w-4 h-4" aria-hidden="true" />
-          </span>
-        )}
-      </div>
-      <div>
-        <p className={cn("tabular whitespace-nowrap text-xl sm:text-2xl leading-none font-semibold tracking-tight", accent ? "text-accent" : "text-foreground")}><Figure value={value} /></p>
-        {sub && <p className={cn("text-xs mt-2", accent ? "text-primary-foreground/70" : "text-muted-foreground")}>{sub}</p>}
+      <p className={cn("flex items-start gap-1.5 text-[0.82rem] sm:text-sm font-medium", accent ? "text-accent-foreground/80" : "text-muted-foreground")}>
+        {Icon && <Icon className={cn("w-3.5 h-3.5 shrink-0 mt-[0.2em]", accent ? "text-accent-foreground" : "text-brand")} aria-hidden="true" />}
+        <span className="leading-snug">{label}</span>
+      </p>
+      <div className="min-w-0">
+        <p className={cn("figure whitespace-nowrap text-[clamp(1.6rem,2.4vw+0.6rem,2.35rem)]", accent ? "text-accent-foreground" : "text-foreground")}><Figure value={value} /></p>
+        {sub && <p className={cn("text-xs mt-2.5", accent ? "text-accent-foreground/75" : "text-muted-foreground")}>{sub}</p>}
       </div>
     </div>
   );

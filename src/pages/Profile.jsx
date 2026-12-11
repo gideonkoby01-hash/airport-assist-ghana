@@ -153,7 +153,7 @@ export default function Profile() {
         <div className="bg-card rounded-2xl border border-border p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 className="text-sm font-semibold text-foreground flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-accent" aria-hidden="true" /> Two-step verification
+              <ShieldCheck className="w-4 h-4 text-brand" aria-hidden="true" /> Two-step verification
             </h2>
             <p className="text-xs text-muted-foreground mt-1">Protect your account with a code from an authenticator app.</p>
           </div>

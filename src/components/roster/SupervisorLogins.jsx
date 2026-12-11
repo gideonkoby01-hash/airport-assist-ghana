@@ -76,7 +76,7 @@ export default function SupervisorLogins({ members, onDone }) {
   if (people.length === 0 && !results) return null;
   return (
     <section className="rounded-2xl border border-border bg-card p-4" aria-label="Create logins for supervisors">
-      <h3 className="text-sm font-semibold flex items-center gap-2"><KeyRound className="w-4 h-4 text-accent" aria-hidden="true" /> Create logins for supervisors</h3>
+      <h3 className="text-sm font-semibold flex items-center gap-2"><KeyRound className="w-4 h-4 text-brand" aria-hidden="true" /> Create logins for supervisors</h3>
       <p className="text-xs text-muted-foreground mt-0.5 mb-3">
         These supervisors are on the roster by name and cannot sign in yet. Type an email next to each person to make their login (correct the name first if needed).
         They get a temporary password and choose their own the first time they sign in. Anyone left without an email stays as they are.

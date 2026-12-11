@@ -21,7 +21,7 @@ const SOURCE_NOTE = {
 function Card({ icon: Icon, title, blurb, children }) {
   return (
     <section className="bg-card rounded-2xl border border-border p-5">
-      <h3 className="text-sm font-semibold flex items-center gap-2"><Icon className="w-4 h-4 text-accent" aria-hidden="true" /> {title}</h3>
+      <h3 className="text-sm font-semibold flex items-center gap-2"><Icon className="w-4 h-4 text-brand" aria-hidden="true" /> {title}</h3>
       {blurb && <p className="text-xs text-muted-foreground mt-1 mb-4">{blurb}</p>}
       {children}
     </section>
@@ -137,8 +137,8 @@ function PublicSiteCard({ overview, onChange, busy }) {
     <section className={`rounded-2xl border p-5 ${open ? "bg-card border-border" : "bg-amber-50 border-amber-200"}`} aria-label="Public website">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
-          <h3 className="text-sm font-semibold flex items-center gap-2"><Globe className="w-4 h-4 text-accent" aria-hidden="true" /> Public website
-            <span className={`text-[11px] font-semibold rounded-full px-2 py-0.5 ${open ? "bg-emerald-100 text-emerald-800" : "bg-amber-200 text-amber-900"}`}>{open ? "Open" : "Closed"}</span>
+          <h3 className="text-sm font-semibold flex items-center gap-2"><Globe className="w-4 h-4 text-brand" aria-hidden="true" /> Public website
+            <span className={`text-xs font-semibold rounded-full px-2 py-0.5 ${open ? "bg-emerald-100 text-emerald-800" : "bg-amber-200 text-amber-900"}`}>{open ? "Open" : "Closed"}</span>
           </h3>
           <p className="text-xs text-muted-foreground mt-1 max-w-xl">
             {open
@@ -402,7 +402,7 @@ export default function AdminSettings() {
               )}
               {groupSecrets.length > 0 && (
                 <div className="space-y-5 pb-5 border-b border-border">
-                  <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground flex items-center gap-2"><KeyRound className="w-3.5 h-3.5" aria-hidden="true" /> API keys</h4>
+                  <h4 className="text-xs font-semibold text-muted-foreground flex items-center gap-2"><KeyRound className="w-3.5 h-3.5" aria-hidden="true" /> API keys</h4>
                   {groupSecrets.map((s) => (
                     <SecretField key={s.name} secret={s} encryptionReady={system.encryption_ready} onSave={saveSecret} onClear={clearSecret} />
                   ))}

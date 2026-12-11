@@ -8,7 +8,6 @@ import {
   Luggage, Mail, Menu, MoreHorizontal, RefreshCw, Package, Percent, Settings, Star, Trophy, UserCheck,
   UserCircle, Users, X, Zap,
 } from "lucide-react";
-import Logo from "@/components/Logo";
 import UserMenu from "@/components/UserMenu";
 import AppBanners from "@/components/AppBanners";
 import { readStandalone } from "@/lib/pwa";
@@ -102,6 +101,7 @@ export default function AppLayout({ children }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [unread, setUnread] = useState(0);
   const standalone = readStandalone();
+  const today = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
 
   const role = user?.role === "user" ? "passenger" : user?.role || "passenger";
   const groups = visibleNav(NAV[role] || [], user);
@@ -146,15 +146,14 @@ export default function AppLayout({ children }) {
         onClick={close}
         aria-current={on ? "page" : undefined}
         className={cn(
-          "group relative flex items-center gap-3 rounded-lg px-3 py-2 text-[0.9rem] font-medium transition-colors",
-          on ? "bg-white/10 text-white" : "text-sidebar-foreground/80 hover:bg-white/5 hover:text-white"
+          "group relative flex items-center gap-3 rounded-lg px-3 py-2 text-[0.92rem] font-medium transition-colors",
+          on ? "bg-sidebar-primary text-sidebar-primary-foreground" : "text-sidebar-foreground/85 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
         )}
       >
-        {on && <span className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-full bg-accent" aria-hidden="true" />}
-        <Icon className={cn("w-[18px] h-[18px] shrink-0", on ? "text-accent" : "text-sidebar-foreground/60 group-hover:text-sidebar-foreground")} aria-hidden="true" />
+        <Icon className={cn("w-[18px] h-[18px] shrink-0", on ? "text-sidebar-primary-foreground" : "text-sidebar-foreground/60 group-hover:text-sidebar-accent-foreground")} aria-hidden="true" />
         <span className="flex-1 truncate">{item.label}</span>
         {showCount && (
-          <span className="min-w-5 h-5 px-1.5 rounded-full bg-accent text-accent-foreground text-[11px] font-bold flex items-center justify-center">{unread > 99 ? "99+" : unread}</span>
+          <span className="min-w-5 h-5 px-1.5 rounded-full bg-accent text-accent-foreground text-[11px] font-bold flex items-center justify-center tabular">{unread > 99 ? "99+" : unread}</span>
         )}
       </Link>
     );
@@ -162,13 +161,13 @@ export default function AppLayout({ children }) {
 
   const Sidebar = (
     <div className="flex flex-col h-full">
-      <div className="px-4 pt-5 pb-4">
-        <Logo />
+      <div className="px-5 pt-6 pb-5">
+        <img src="/images/logo-clear.webp" alt="Airport Assist Ghana, Akwaaba Services" width="508" height="186" className="h-14 w-auto dark:rounded-lg dark:bg-[hsl(126_30%_93%)] dark:px-2.5 dark:py-1" />
       </div>
       <nav className="flex-1 px-3 overflow-y-auto pb-4" aria-label="Main">
         {groups.map((group, gi) => (
           <div key={group.heading || gi} className={gi ? "mt-5" : ""}>
-            {group.heading && <p className="px-3 mb-1.5 text-xs font-medium text-sidebar-foreground/50">{group.heading}</p>}
+            {group.heading && <p className="px-3 mb-1.5 text-[0.78rem] font-semibold text-sidebar-foreground/55">{group.heading}</p>}
             <div className="space-y-0.5">
               {group.items.map((item) => <NavLink key={item.label} item={item} />)}
             </div>
@@ -177,19 +176,19 @@ export default function AppLayout({ children }) {
       </nav>
       <div className="p-3 border-t border-sidebar-border">
         <div className="flex items-center gap-3 rounded-lg px-2 py-2">
-          <span className="w-9 h-9 shrink-0 rounded-full bg-accent text-accent-foreground flex items-center justify-center text-xs font-bold" aria-hidden="true">
+          <span className="w-9 h-9 shrink-0 rounded-full bg-sidebar-primary text-sidebar-primary-foreground flex items-center justify-center text-xs font-bold" aria-hidden="true">
             {initials(user?.full_name, user?.email)}
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-medium text-white truncate">{user?.full_name || user?.email}</p>
-            <p className="text-xs text-sidebar-foreground/60">{roleLabel(role)}</p>
+            <p className="text-sm font-semibold text-sidebar-accent-foreground truncate">{user?.full_name || user?.email}</p>
+            <p className="text-xs text-sidebar-foreground/70">{(role !== "admin" && user?.staff_role_name) || roleLabel(role)}</p>
           </div>
           <button
             type="button"
             onClick={signOut}
             aria-label="Sign out"
             title="Sign out"
-            className="p-2 rounded-lg text-sidebar-foreground/70 hover:text-white hover:bg-white/10 outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="p-2 rounded-lg text-sidebar-foreground/70 hover:text-sidebar-accent-foreground hover:bg-sidebar-accent outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
           >
             <LogOut className="w-[18px] h-[18px]" />
           </button>
@@ -211,7 +210,7 @@ export default function AppLayout({ children }) {
         <div className="lg:hidden fixed inset-0 z-50">
           <div className="absolute inset-0 bg-black/50" onClick={close} />
           <aside className="absolute inset-y-0 left-0 w-72 max-w-[85vw] bg-sidebar shadow-xl pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]">
-            <button onClick={close} className="absolute top-3 right-3 text-white p-1" aria-label="Close menu">
+            <button onClick={close} className="absolute top-3 right-3 text-sidebar-foreground p-1" aria-label="Close menu">
               <X className="w-5 h-5" />
             </button>
             {Sidebar}
@@ -220,29 +219,26 @@ export default function AppLayout({ children }) {
       )}
 
       <div className="lg:ml-64 min-h-screen flex flex-col">
-        {/* Top bar: where you are, notifications, account */}
-        <header className="sticky top-0 z-20 bg-[hsl(var(--canvas))]/85 backdrop-blur border-b border-border pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 h-16 flex items-center gap-3">
+        {/* Top bar: menu on a phone, notifications, account. The page title is the large heading in the page itself. */}
+        <header className="sticky top-0 z-20 bg-[hsl(var(--canvas))]/90 backdrop-blur pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 h-14 flex items-center gap-2">
             <button onClick={() => setDrawerOpen(true)} className="lg:hidden -ml-2 p-2 text-foreground" aria-label="Open menu">
               <Menu className="w-6 h-6" />
             </button>
-            <div className="min-w-0 flex-1">
-              <p className="text-xs text-muted-foreground leading-none hidden sm:block">{(role !== "admin" && user?.staff_role_name) || CONSOLE_NAME[role]}</p>
-              <h1 className="text-lg font-semibold tracking-tight text-foreground truncate sm:mt-1">{pageTitle}</h1>
-            </div>
+            <div className="flex-1" />
             {/* An installed iPhone app has no reload button or pull-to-refresh, so give it one. */}
             {standalone && (
-              <button type="button" onClick={() => window.location.reload()} aria-label="Refresh" className="lg:hidden p-2.5 rounded-full text-foreground hover:bg-secondary outline-none focus-visible:ring-2 focus-visible:ring-accent">
+              <button type="button" onClick={() => window.location.reload()} aria-label="Refresh" className="lg:hidden p-2.5 rounded-full text-foreground hover:bg-secondary outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 <RefreshCw className="w-5 h-5" />
               </button>
             )}
             <Link
               to={bellTarget}
               aria-label={unread > 0 ? `Notifications, ${unread} unread` : "Notifications"}
-              className="relative p-2.5 rounded-full text-foreground hover:bg-secondary outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="relative p-2.5 rounded-full text-foreground hover:bg-secondary outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <Bell className="w-5 h-5" />
-              {unread > 0 && <span className="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-accent ring-2 ring-[hsl(var(--canvas))]" aria-hidden="true" />}
+              {unread > 0 && <span className="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-primary ring-2 ring-[hsl(var(--canvas))]" aria-hidden="true" />}
             </Link>
             <UserMenu />
           </div>
@@ -251,6 +247,10 @@ export default function AppLayout({ children }) {
         <main className="flex-1 min-w-0">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 py-6 lg:py-8 pb-28 lg:pb-10">
             <AppBanners />
+            <div className="mb-6 lg:mb-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
+              <h1 className="font-display text-[2rem] sm:text-[2.6rem] font-bold tracking-tight leading-[1.02] text-foreground">{pageTitle}</h1>
+              <p className="text-sm text-muted-foreground pb-1">{today}</p>
+            </div>
             {children}
           </div>
         </main>
@@ -269,9 +269,9 @@ export default function AppLayout({ children }) {
                   aria-current={on ? "page" : undefined}
                   className={cn("relative flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium", on ? "text-foreground" : "text-muted-foreground")}
                 >
-                  <span className={cn("relative px-4 py-1 rounded-full", on && "bg-accent/20")}>
+                  <span className={cn("relative px-4 py-1 rounded-full", on && "bg-accent text-accent-foreground")}>
                     <Icon className="w-5 h-5" aria-hidden="true" />
-                    {item.label === "Notifications" && unread > 0 && <span className="absolute top-0 right-2 w-2 h-2 rounded-full bg-accent" aria-hidden="true" />}
+                    {item.label === "Notifications" && unread > 0 && <span className="absolute top-0 right-2 w-2 h-2 rounded-full bg-primary" aria-hidden="true" />}
                   </span>
                   <span className="truncate max-w-full px-1">{item.label.replace("Assigned bookings", "Assigned").replace("Book a service", "Book").replace("Staff accounts", "Staff").replace("All bookings", "Bookings")}</span>
                 </Link>

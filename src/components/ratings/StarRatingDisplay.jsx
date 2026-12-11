@@ -14,7 +14,7 @@ export default function StarRatingDisplay({ value = 0, size = "sm", showLabel = 
         {[1, 2, 3, 4, 5].map((i) => (
           <Star
             key={i}
-            className={cn(dimensions, i <= filled ? "text-accent fill-accent" : "text-muted-foreground/30")}
+            className={cn(dimensions, i <= filled ? "text-brand fill-accent" : "text-muted-foreground/30")}
             aria-hidden="true"
           />
         ))}

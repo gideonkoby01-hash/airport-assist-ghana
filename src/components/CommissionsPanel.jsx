@@ -70,7 +70,7 @@ export default function CommissionsPanel() {
   return (
     <div className="space-y-5">
       <div className="bg-card rounded-2xl border border-border p-5">
-        <h3 className="text-sm font-semibold text-foreground flex items-center gap-2"><BadgeDollarSign className="w-4 h-4 text-accent" aria-hidden="true" /> Supervisor commissions</h3>
+        <h3 className="text-sm font-semibold text-foreground flex items-center gap-2"><BadgeDollarSign className="w-4 h-4 text-brand" aria-hidden="true" /> Supervisor commissions</h3>
         <p className="text-xs text-muted-foreground mt-1 max-w-2xl">
           Supervisors earn a commission of {formatGHS(rate)} for each meet-and-assist booking they record. The commission is deducted from their total earnings and reflected in the shift report.
         </p>

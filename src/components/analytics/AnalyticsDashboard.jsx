@@ -256,7 +256,7 @@ export default function AnalyticsDashboard() {
                             <td className="py-2 px-2 text-right tabular">{formatGHS(s.billed)}</td>
                             <td className="py-2 px-2 text-right tabular">{formatGHS(s.collected)}</td>
                             <td className="py-2 px-2 text-right tabular">{formatGHS(s.outstanding)}</td>
-                            <td className="py-2 px-2 text-right tabular">{s.rating ? <span className="inline-flex items-center gap-1"><Star className="w-3 h-3 text-accent" aria-hidden="true" />{s.rating} <span className="text-xs text-muted-foreground">({s.ratings})</span></span> : "—"}</td>
+                            <td className="py-2 px-2 text-right tabular">{s.rating ? <span className="inline-flex items-center gap-1"><Star className="w-3 h-3 text-brand" aria-hidden="true" />{s.rating} <span className="text-xs text-muted-foreground">({s.ratings})</span></span> : "—"}</td>
                             <td className="py-2 pl-2 text-right tabular">{formatGHS(s.commission)}</td>
                           </tr>
                         ))}

@@ -46,12 +46,12 @@ function Podium({ top, metric, facts }) {
           <li key={`${r.supervisor_id || r.name}`} className={`rounded-2xl border p-4 ${first ? "border-accent bg-accent/5" : "border-border bg-card"}`}>
             <div className="flex items-center justify-between gap-2">
               <span className={`grid place-items-center w-9 h-9 rounded-full text-sm font-bold tabular ${first ? "bg-accent text-accent-foreground" : "bg-secondary text-foreground"}`} aria-label={`Rank ${r.rank}`}>{r.rank}</span>
-              {first && <Trophy className="w-5 h-5 text-accent" aria-hidden="true" />}
+              {first && <Trophy className="w-5 h-5 text-brand" aria-hidden="true" />}
             </div>
             <p className="mt-3 font-semibold text-foreground truncate" title={r.name}>{r.name}</p>
             <p className="mt-1 text-2xl font-bold tabular text-foreground inline-flex items-baseline gap-1.5">
               {show(metric.kind, r.value)}
-              {metric.kind === "rating" && <Star className="w-4 h-4 fill-current text-accent self-center" aria-hidden="true" />}
+              {metric.kind === "rating" && <Star className="w-4 h-4 fill-current text-brand self-center" aria-hidden="true" />}
             </p>
             <p className="text-xs text-muted-foreground">{metric.label}</p>
             <p className="mt-2 text-xs text-muted-foreground">{facts(r).filter((f) => f.key !== metric.key && f.text).map((f) => f.text).join(" · ")}</p>

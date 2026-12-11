@@ -42,7 +42,7 @@ export default function EmailIssues() {
   return (
     <div className="bg-card rounded-2xl border border-border p-5">
       <div className="flex items-center justify-between mb-3">
-        <h3 className="text-sm font-semibold flex items-center gap-2"><MailWarning className="w-4 h-4 text-accent" aria-hidden="true" /> Email problems</h3>
+        <h3 className="text-sm font-semibold flex items-center gap-2"><MailWarning className="w-4 h-4 text-brand" aria-hidden="true" /> Email problems</h3>
         <Button size="sm" variant="outline" onClick={load}><RefreshCw className="w-4 h-4 mr-1" /> Refresh</Button>
       </div>
       {error && <p className="text-sm text-destructive mb-3" role="alert">{error}</p>}
@@ -52,7 +52,7 @@ export default function EmailIssues() {
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left text-xs uppercase text-muted-foreground border-b border-border">
+              <tr className="text-left text-xs text-muted-foreground border-b border-border">
                 <th className="py-2 pr-3">When</th><th className="py-2 pr-3">Email</th><th className="py-2 pr-3">Problem</th><th className="py-2 pr-3">Tries</th><th className="py-2" />
               </tr>
             </thead>

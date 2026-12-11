@@ -46,7 +46,7 @@ export default function TrialBalance({ from, to, onOpenAccount }) {
               if (!list.length) return null;
               return (
                 <tbody key={k}>
-                  <tr><th colSpan={6} className="pt-4 pb-1 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">{KIND_LABELS[k]}</th></tr>
+                  <tr><th colSpan={6} className="pt-4 pb-1 text-left text-xs font-semibold text-muted-foreground">{KIND_LABELS[k]}</th></tr>
                   {list.map((r) => {
                     const c = balanceColumns(r);
                     return (

@@ -25,10 +25,10 @@ export default function RatingsSummary({ summary, loading }) {
           <div key={card.label} className="bg-card rounded-xl border border-border p-5 shadow-sm">
             <div className="flex items-start justify-between">
               <div>
-                <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{card.label}</p>
+                <p className="text-xs font-medium text-muted-foreground">{card.label}</p>
                 <p className="text-2xl font-bold text-foreground mt-1">{card.value}</p>
               </div>
-              <div className={cn("rounded-lg p-2", card.accent ? "bg-accent/15 text-accent" : "bg-primary/10 text-primary")}>
+              <div className={cn("rounded-lg p-2", card.accent ? "bg-accent/15 text-brand" : "bg-primary/10 text-primary")}>
                 <card.icon className="w-5 h-5" />
               </div>
             </div>
@@ -38,7 +38,7 @@ export default function RatingsSummary({ summary, loading }) {
 
       <div className="bg-card rounded-2xl border border-border p-5">
         <h3 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
-          <Star className="w-4 h-4 text-accent" /> Rating Distribution
+          <Star className="w-4 h-4 text-brand" /> Rating Distribution
         </h3>
         {loading ? (
           <p className="text-sm text-muted-foreground">Calculating review figures…</p>

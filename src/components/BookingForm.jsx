@@ -484,7 +484,7 @@ export default function BookingForm({ channel = "online", user = undefined, supe
       {step === 0 && (
       <section id="bf-package_code" tabIndex={-1} className="bg-card rounded-3xl border border-border p-5 sm:p-6 shadow-[0_22px_44px_-32px_hsl(var(--foreground)/0.5)] outline-none">
         <h3 className="text-base font-semibold text-foreground flex items-center gap-2">
-          <Plane className="w-4 h-4 text-accent" aria-hidden="true" /> Choose your service
+          <Plane className="w-4 h-4 text-brand" aria-hidden="true" /> Choose your service
         </h3>
         <p className="text-xs text-muted-foreground mt-0.5 mb-4">Prices are per passenger. {payWording(settings).short}{isUsd && " Dollar prices are the ones Airport Assist has set for each service. Payments are taken in cedis."}</p>
         {loadingPkgs ?
@@ -499,7 +499,7 @@ export default function BookingForm({ channel = "online", user = undefined, supe
               return (
                 <div key={group.key}>
                   <h4 className="text-sm font-semibold text-foreground mb-2 flex items-center gap-2">
-                    {group.key === "arrival" ? <PlaneLanding className="w-4 h-4 text-accent" aria-hidden="true" /> : <PlaneTakeoff className="w-4 h-4 text-accent" aria-hidden="true" />}
+                    {group.key === "arrival" ? <PlaneLanding className="w-4 h-4 text-brand" aria-hidden="true" /> : <PlaneTakeoff className="w-4 h-4 text-brand" aria-hidden="true" />}
                     {group.label}
                   </h4>
                   <div className="grid sm:grid-cols-2 gap-3">
@@ -522,7 +522,7 @@ export default function BookingForm({ channel = "online", user = undefined, supe
                 {p.description && <p className="mt-1 text-xs text-foreground/80">{p.description}</p>}
                 <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
                   {inclusionList(p.inclusions).map((item) => (
-                    <li key={item} className="flex items-start gap-1.5"><Check className="w-3.5 h-3.5 mt-px shrink-0 text-accent" aria-hidden="true" /><span>{item}</span></li>
+                    <li key={item} className="flex items-start gap-1.5"><Check className="w-3.5 h-3.5 mt-px shrink-0 text-brand" aria-hidden="true" /><span>{item}</span></li>
                   ))}
                 </ul>
               </button>
@@ -630,7 +630,7 @@ export default function BookingForm({ channel = "online", user = undefined, supe
       <section className="bg-card rounded-3xl border border-border p-5 sm:p-6 shadow-[0_22px_44px_-32px_hsl(var(--foreground)/0.5)] space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
-            <Users className="w-4 h-4 text-accent" /> Passengers ({numPassengers})
+            <Users className="w-4 h-4 text-brand" /> Passengers ({numPassengers})
           </h3>
           <Button type="button" variant="outline" size="sm" onClick={addPassenger}>
             <Plus className="w-4 h-4 mr-1" /> Add passenger
@@ -685,7 +685,7 @@ export default function BookingForm({ channel = "online", user = undefined, supe
       {/* Passenger identification photo */}
       <section className="bg-card rounded-3xl border border-border p-5 sm:p-6 shadow-[0_22px_44px_-32px_hsl(var(--foreground)/0.5)] space-y-3">
         <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
-          <Users className="w-4 h-4 text-accent" /> Passenger Identification Photo
+          <Users className="w-4 h-4 text-brand" /> Passenger Identification Photo
         </h3>
         <p className="text-xs text-muted-foreground">Optional. Helps your supervisor recognise you at meet & greet. JPG, PNG or WEBP, up to 5MB; it is made smaller automatically.
 
@@ -701,7 +701,7 @@ export default function BookingForm({ channel = "online", user = undefined, supe
             className="w-24 h-24 rounded-xl object-cover border border-border" />
           
             <div className="flex gap-3">
-              <label className="cursor-pointer text-xs font-medium text-accent hover:underline">
+              <label className="cursor-pointer text-xs font-medium text-brand hover:underline">
                 Replace
                 <input
                 type="file"
@@ -793,7 +793,7 @@ export default function BookingForm({ channel = "online", user = undefined, supe
             <p className="text-xl sm:text-2xl font-bold tabular">{money(appliedDiscount ? appliedDiscount.final_total : totalValue)}</p>
             <p className="text-xs opacity-80">
               {money(pricePerPassenger)} × {numPassengers} passenger{numPassengers !== 1 ? "s" : ""}
-              {appliedDiscount && <span className="text-accent font-medium"> · {appliedDiscount.code} −{money(appliedDiscount.discount_amount)}</span>}
+              {appliedDiscount && <span className="text-brand font-medium"> · {appliedDiscount.code} −{money(appliedDiscount.discount_amount)}</span>}
             </p>
           </div>
           <div className="flex items-center gap-2 shrink-0">

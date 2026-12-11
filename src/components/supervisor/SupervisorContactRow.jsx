@@ -11,13 +11,13 @@ export default function SupervisorContactRow({ icon: Icon, label, value, href, e
         <Icon className="w-4 h-4 text-primary" />
       </div>
       <div className="min-w-0">
-        <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">{label}</p>
+        <p className="text-xs text-muted-foreground font-semibold">{label}</p>
         {value && href ? (
           <a
             href={href}
             target={external ? "_blank" : undefined}
             rel={external ? "noopener noreferrer" : undefined}
-            className="text-sm font-medium text-foreground hover:text-accent break-words"
+            className="text-sm font-medium text-foreground hover:text-brand break-words"
           >
             {value}
           </a>

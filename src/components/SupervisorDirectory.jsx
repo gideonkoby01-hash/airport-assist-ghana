@@ -71,7 +71,7 @@ export default function SupervisorDirectory({ readOnly = false }) {
     <div className="bg-card rounded-2xl border border-border p-5">
       <div className="flex items-center justify-between mb-3">
         <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
-          <ShieldCheck className="w-4 h-4 text-accent" /> Supervisor Directory
+          <ShieldCheck className="w-4 h-4 text-brand" /> Supervisor Directory
         </h3>
         {!readOnly && (
           <Button variant="outline" size="sm" onClick={sync} disabled={syncing}>

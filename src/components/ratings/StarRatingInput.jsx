@@ -33,7 +33,7 @@ export default function StarRatingInput({ value = 0, onChange, disabled = false 
             <Star
               className={cn(
                 "w-9 h-9 transition-colors",
-                n <= active ? "text-accent fill-accent" : "text-muted-foreground/30"
+                n <= active ? "text-brand fill-accent" : "text-muted-foreground/30"
               )}
             />
           </button>

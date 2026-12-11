@@ -72,7 +72,7 @@ export default function PorterPay() {
       <div className="bg-card rounded-2xl border border-border p-5">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <h3 className="text-sm font-semibold text-foreground flex items-center gap-2"><Banknote className="w-4 h-4 text-accent" aria-hidden="true" /> Porter pay</h3>
+            <h3 className="text-sm font-semibold text-foreground flex items-center gap-2"><Banknote className="w-4 h-4 text-brand" aria-hidden="true" /> Porter pay</h3>
             <p className="text-xs text-muted-foreground mt-1 max-w-xl">
               Each porter earns {formatGHS(rate)} for every passenger they handle, paid at the end of the day. A job counts once its booking is completed.
             </p>

@@ -59,16 +59,16 @@ export default function ProfitLoss({ from, to }) {
           >
             <table className="w-full text-sm max-w-2xl">
               <tbody>
-                <tr><td colSpan={2} className="pt-1 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Income</td></tr>
+                <tr><td colSpan={2} className="pt-1 pb-1 text-xs font-semibold text-muted-foreground">Income</td></tr>
                 <Line indent label="Payments received" amount={data.collected} />
                 <tr><td colSpan={2} className="pb-2 pl-9 text-xs text-muted-foreground">of which cash {formatGHS(paid.cash)}, POS {formatGHS(paid.pos)} (mobile money {formatGHS(paid.mobile)}, card {formatGHS(paid.card)}){paid.account > 0 ? `, on account ${formatGHS(paid.account)}` : ""}</td></tr>
                 <Line indent label="Less refunds given" amount={data.refunds} minus />
                 <Line bold label="Net income" amount={pl.netIncome} />
-                <tr><td colSpan={2} className="pt-4 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Commissions</td></tr>
+                <tr><td colSpan={2} className="pt-4 pb-1 text-xs font-semibold text-muted-foreground">Commissions</td></tr>
                 <Line indent label="Porter commissions" amount={data.porter_commission} minus />
                 <Line indent label="Supervisor commissions" amount={data.supervisor_commission} minus />
                 <Line bold label="Gross profit (after commissions)" amount={pl.grossProfit} />
-                <tr><td colSpan={2} className="pt-4 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Expenses</td></tr>
+                <tr><td colSpan={2} className="pt-4 pb-1 text-xs font-semibold text-muted-foreground">Expenses</td></tr>
                 {pl.expenseLines.length === 0 && <tr><td colSpan={2} className="py-2 pl-5 text-muted-foreground">No expenses recorded.</td></tr>}
                 {pl.expenseLines.map((e) => (<Line key={e.category} indent label={EXPENSE_CATEGORY_LABELS[e.category] || e.category} amount={e.amount} minus />))}
                 <Line bold label="Total expenses" amount={pl.operating} minus />

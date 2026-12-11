@@ -104,7 +104,7 @@ export default function ChartOfAccounts() {
                 if (!list.length) return null;
                 return (
                   <tbody key={k}>
-                    <tr><th colSpan={3} className="pt-4 pb-1 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">{KIND_LABELS[k]}</th></tr>
+                    <tr><th colSpan={3} className="pt-4 pb-1 text-left text-xs font-semibold text-muted-foreground">{KIND_LABELS[k]}</th></tr>
                     {list.map((a) => <Row key={`${a.code}:${a.name}:${a.active}`} a={a} onSaved={reload} />)}
                   </tbody>
                 );

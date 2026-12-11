@@ -166,7 +166,7 @@ export default function DiscountManager() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-left text-xs uppercase tracking-wide text-muted-foreground bg-secondary/60">
+                <tr className="text-left text-xs text-muted-foreground bg-secondary/60">
                   <th className="px-4 py-3">Code</th>
                   <th className="px-4 py-3">Recipient</th>
                   <th className="px-4 py-3">Discount</th>

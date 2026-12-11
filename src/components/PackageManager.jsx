@@ -257,7 +257,7 @@ export default function PackageManager() {
         return (
           <div key={p.id} className={`bg-card rounded-2xl border border-border p-5 ${p.active ? "" : "opacity-80"}`}>
             <div className="flex flex-wrap items-center gap-2 mb-3">
-              <Package className="w-4 h-4 text-accent" />
+              <Package className="w-4 h-4 text-brand" />
               <span className="font-mono text-xs uppercase text-muted-foreground">{p.code}</span>
               <span className="text-xs text-muted-foreground">· {formatGHS(p.price)}/passenger</span>
               <span className="ml-auto flex flex-wrap gap-1.5">

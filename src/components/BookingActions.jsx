@@ -523,7 +523,7 @@ function Panel({ icon: Icon, title, children }) {
   return (
     <div className="bg-card rounded-xl border border-border p-4">
       <h4 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
-        <Icon className="w-4 h-4 text-accent" /> {title}
+        <Icon className="w-4 h-4 text-brand" /> {title}
       </h4>
       {children}
     </div>

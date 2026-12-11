@@ -14,14 +14,14 @@ export default function PaymentInformation() {
     <section className="rounded-2xl border border-accent/50 bg-accent/5 overflow-hidden">
       <div className="bg-primary px-5 py-3.5 flex items-center gap-2.5">
         <span className="h-5 w-1 rounded-full bg-accent" />
-        <Wallet className="w-4 h-4 text-accent shrink-0" />
+        <Wallet className="w-4 h-4 text-brand shrink-0" />
         <h3 className="text-sm font-semibold tracking-wide uppercase text-primary-foreground">
           Payment Information
         </h3>
       </div>
       <div className="p-5 flex items-start gap-3.5">
         <div className="w-10 h-10 rounded-xl bg-accent/20 flex items-center justify-center shrink-0">
-          <Wallet className="w-5 h-5 text-accent" />
+          <Wallet className="w-5 h-5 text-brand" />
         </div>
         <div className="space-y-2.5 text-sm leading-relaxed text-foreground">
           <p>

@@ -44,7 +44,7 @@ export default function SupervisorFeedbackInsights({ supervisors }) {
     <div className="space-y-4">
       <div className="bg-card rounded-2xl border border-border p-5">
         <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
-          <MessageSquare className="w-4 h-4 text-accent" /> Supervisor Feedback Insights
+          <MessageSquare className="w-4 h-4 text-brand" /> Supervisor Feedback Insights
         </h3>
         <p className="text-xs text-muted-foreground mt-1">
           Written feedback passengers left on bookings handled by a supervisor. Use it to spot recurring praise and

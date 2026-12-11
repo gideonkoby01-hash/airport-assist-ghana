@@ -133,7 +133,7 @@ export default function RolesManager() {
           {withCounts.map((r) => (
             <button key={r.key} type="button" onClick={() => setSelected(r.key)} aria-current={selected === r.key ? "true" : undefined}
               className={`w-full flex items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-colors ${selected === r.key ? "border-accent bg-accent/5" : "border-border bg-card hover:border-accent/60"}`}>
-              <ShieldCheck className="w-4 h-4 text-accent shrink-0" aria-hidden="true" />
+              <ShieldCheck className="w-4 h-4 text-brand shrink-0" aria-hidden="true" />
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-medium text-foreground truncate">{r.name}</span>
                 <span className="block text-xs text-muted-foreground">{r.permissions.length} task{r.permissions.length === 1 ? "" : "s"} · {r.holders} {r.holders === 1 ? "person" : "people"}{r.system ? " · ready-made" : ""}</span>
@@ -178,7 +178,7 @@ export default function RolesManager() {
                 <div className="space-y-5">
                   {PERMISSION_GROUPS.map((group) => (
                     <fieldset key={group}>
-                      <legend className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-1">{group}</legend>
+                      <legend className="text-xs font-semibold text-muted-foreground mb-1">{group}</legend>
                       <ul className="divide-y divide-border rounded-xl border border-border">
                         {PERMISSIONS.filter((p) => p.group === group).map((p) => {
                           const on = draft.permissions.includes(p.key);
@@ -224,7 +224,7 @@ export default function RolesManager() {
 
           {editing && !isNew && current && (
             <section className="rounded-2xl border border-border bg-card p-5">
-              <h3 className="text-sm font-semibold text-foreground flex items-center gap-2"><Users className="w-4 h-4 text-accent" aria-hidden="true" /> People with this role</h3>
+              <h3 className="text-sm font-semibold text-foreground flex items-center gap-2"><Users className="w-4 h-4 text-brand" aria-hidden="true" /> People with this role</h3>
               {holders.length === 0 ? <p className="text-sm text-muted-foreground mt-2">Nobody yet.</p> : (
                 <ul className="mt-2 divide-y divide-border text-sm">
                   {holders.map((p) => <li key={p.id} className="py-2 flex flex-wrap justify-between gap-2"><span className="font-medium">{p.full_name || p.email}</span><span className="text-muted-foreground">{p.email}</span></li>)}

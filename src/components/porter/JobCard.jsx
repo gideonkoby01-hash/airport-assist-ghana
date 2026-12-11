@@ -27,7 +27,7 @@ export default function JobCard({ job, today, showDay = false, onDone }) {
     <article className="bg-card border border-border rounded-2xl p-4 space-y-3" aria-label={`Job ${job.reference}`}>
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-3 min-w-0">
-          <span className="mt-0.5 grid place-items-center w-9 h-9 rounded-xl bg-accent/15 text-accent shrink-0"><Icon className="w-5 h-5" aria-hidden="true" /></span>
+          <span className="mt-0.5 grid place-items-center w-9 h-9 rounded-xl bg-accent/15 text-brand shrink-0"><Icon className="w-5 h-5" aria-hidden="true" /></span>
           <div className="min-w-0">
             <p className="font-semibold text-foreground leading-tight">{flightLine(job)}</p>
             {showDay && <p className="text-sm text-muted-foreground">{longDayLabel(job.flight_date)}</p>}

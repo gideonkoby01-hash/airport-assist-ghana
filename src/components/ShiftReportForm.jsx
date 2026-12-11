@@ -107,7 +107,7 @@ export default function ShiftReportForm({ supervisor }) {
   return (
     <div className="space-y-5">
       <div className="bg-card rounded-2xl border border-border p-5">
-        <h3 className="text-sm font-semibold mb-3 flex items-center gap-2"><CalendarDays className="w-4 h-4 text-accent" aria-hidden="true" /> Which shift?</h3>
+        <h3 className="text-sm font-semibold mb-3 flex items-center gap-2"><CalendarDays className="w-4 h-4 text-brand" aria-hidden="true" /> Which shift?</h3>
         <div className="grid sm:grid-cols-2 gap-4">
           <div className="space-y-1.5">
             <Label htmlFor="sr-date">Shift date</Label>
@@ -151,7 +151,7 @@ export default function ShiftReportForm({ supervisor }) {
           )}
 
           <div className="bg-card rounded-2xl border border-border p-5 space-y-4">
-            <h3 className="text-sm font-semibold flex items-center gap-2"><Banknote className="w-4 h-4 text-accent" aria-hidden="true" /> Cash check</h3>
+            <h3 className="text-sm font-semibold flex items-center gap-2"><Banknote className="w-4 h-4 text-brand" aria-hidden="true" /> Cash check</h3>
             <p className="text-sm">The system expects <strong>{formatGHS(expectedCash)}</strong> in cash from this shift. Count what you hold and enter it.</p>
             <div className="grid sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">

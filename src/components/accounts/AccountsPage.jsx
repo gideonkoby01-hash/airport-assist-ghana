@@ -105,7 +105,7 @@ export default function AccountsPage() {
           <div className="sticky top-20 space-y-4">
             {GROUPS.map((g, i) => (
               <div key={g.label || i}>
-                {g.label && <p className="px-3 mb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{g.label}</p>}
+                {g.label && <p className="px-3 mb-1 text-xs font-semibold text-muted-foreground">{g.label}</p>}
                 <ul className="space-y-0.5">
                   {g.items.map((s) => (
                     <li key={s.key}>
