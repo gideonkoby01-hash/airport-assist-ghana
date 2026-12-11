@@ -14,6 +14,7 @@ import { safeReturnTo } from "@/lib/authReturnTo";
 import { whoIsSigningIn } from "@/lib/loginIdentifier";
 import { currentPorterSession, rememberPorterSession } from "@/lib/porterSession";
 import { offerToSavePassword, rememberedLogin, rememberLogin } from "@/lib/rememberedLogin";
+import { markBrowserSignIn } from "@/lib/staySignedIn";
 import { useSettings } from "@/lib/SettingsContext";
 
 export default function Login() {
@@ -41,28 +42,47 @@ export default function Login() {
     if (currentPorterSession()) navigate("/porter", { replace: true });
   }, [navigate]);
 
+  // A phone number is tried as a porter first (their own simple sign-in), then as a staff member's number (supervisors and others), whose
+  // password is checked by the same sign-in service as an email sign-in, so two-step verification still applies.
+  const signInWithPhone = async (phone) => {
+    try {
+      const { data } = await api.functions.invoke("porterLogin", { phone, password, stay: remember });
+      rememberPorterSession({ token: data.token, expires_at: data.expires_at }, data.porter?.name);
+      return "porter";
+    } catch (err) {
+      if (err.status !== 401) throw err; // too many tries, or the porter sign-in is not set up: say so
+    }
+    const { data } = await api.functions.invoke("staffPhoneLogin", { phone, password });
+    const { error: sessionError } = await supabase.auth.setSession({ access_token: data.access_token, refresh_token: data.refresh_token });
+    if (sessionError) throw sessionError;
+    return "staff";
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
     setLoading(true);
     try {
       const who_ = whoIsSigningIn(who);
+      let kind = "staff";
       if (who_.porter) {
-        // Porters sign in with their phone number: a separate, simpler session that opens only their own page.
-        const { data } = await api.functions.invoke("porterLogin", { phone: who_.phone, password });
-        rememberPorterSession({ token: data.token, expires_at: data.expires_at }, data.porter?.name);
-        rememberLogin(who, remember);
-        await offerToSavePassword(who.trim(), password);
+        kind = await signInWithPhone(who_.phone);
+      } else {
+        const { error: signInError } = await supabase.auth.signInWithPassword({ email: who_.email, password });
+        if (signInError) throw signInError;
+      }
+      rememberLogin(who, remember);
+      await offerToSavePassword(who.trim(), password);
+      if (kind === "porter") {
         navigate("/porter", { replace: true });
         return;
       }
-      const { error: signInError } = await supabase.auth.signInWithPassword({ email: who_.email, password });
-      if (signInError) throw signInError;
-      rememberLogin(who, remember);
-      await offerToSavePassword(who.trim(), password);
+      // Without "Stay signed in" this sign-in is for one visit: it ends when the browser is closed.
+      markBrowserSignIn(remember);
       window.location.href = postLoginDest;
     } catch (err) {
-      setError(/invalid login credentials/i.test(err.message || "") ? "That email, phone number or password is not right. Check it and try again." : err.message || "Could not sign in.");
+      const notRight = err.status === 401 || /invalid login credentials/i.test(err.message || "");
+      setError(notRight ? "That email, phone number or password is not right. Check it and try again." : err.message || "Could not sign in.");
     } finally {
       setLoading(false);
     }
@@ -104,7 +124,7 @@ export default function Login() {
               autoCorrect="off"
               spellCheck={false}
               autoFocus={!savedWho}
-              placeholder="Email or 024 123 4567"
+              placeholder="Email or phone number"
               value={who}
               onChange={(e) => setWho(e.target.value)}
               className="pl-10 h-12"
@@ -137,9 +157,12 @@ export default function Login() {
           </div>
           {capsLock && <p role="status" className="text-xs font-medium text-amber-700">Caps Lock is on.</p>}
         </div>
-        <div className="flex items-center gap-2.5">
-          <Checkbox id="remember" checked={remember} onCheckedChange={(v) => setRemember(v === true)} className="h-5 w-5" />
-          <Label htmlFor="remember" className="text-sm font-normal cursor-pointer">Remember me on this device</Label>
+        <div className="flex items-start gap-2.5">
+          <Checkbox id="remember" checked={remember} onCheckedChange={(v) => setRemember(v === true)} className="mt-0.5 h-5 w-5" />
+          <div>
+            <Label htmlFor="remember" className="text-sm font-normal cursor-pointer">Stay signed in on this device</Label>
+            <p className="text-xs text-muted-foreground mt-0.5">Fills in your email or phone number next time. Untick this on a shared computer.</p>
+          </div>
         </div>
         <Button type="submit" className="auth-glow-btn w-full h-12 text-base font-semibold bg-accent text-accent-foreground hover:bg-accent/90" disabled={loading}>
           {loading ? (

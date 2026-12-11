@@ -13,6 +13,7 @@ import { useStaffRoles } from "@/hooks/use-staff-roles";
 export default function StaffCreate({ onCreated }) {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [role, setRole] = useState("supervisor");
   const { roles, ready } = useStaffRoles();
   const [creating, setCreating] = useState(false);
@@ -27,11 +28,12 @@ export default function StaffCreate({ onCreated }) {
     if (!email.trim()) return setError("Enter an email address. They sign in with it.");
     setCreating(true);
     try {
-      const res = await api.functions.invoke("createStaffAccount", { full_name: fullName.trim(), email: email.trim(), role });
+      const res = await api.functions.invoke("createStaffAccount", { full_name: fullName.trim(), email: email.trim(), phone: phone.trim() || undefined, role });
       if (res?.data?.error) throw new Error(res.data.error);
       setResult(res.data);
       setFullName("");
       setEmail("");
+      setPhone("");
       onCreated?.();
     } catch (err) {
       setError(err.response?.data?.error || err.message || "The account could not be created.");
@@ -84,7 +86,7 @@ export default function StaffCreate({ onCreated }) {
         </div>
       )}
 
-      <form onSubmit={create} noValidate className="grid sm:grid-cols-2 lg:grid-cols-[1fr_1fr_12rem_auto] gap-3 items-end">
+      <form onSubmit={create} noValidate className="grid sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_12rem_auto] gap-3 items-end">
         <div className="space-y-1.5">
           <Label htmlFor="sc-name" className="text-xs">Full name</Label>
           <Input id="sc-name" autoComplete="off" value={fullName} onChange={(e) => setFullName(e.target.value)} />
@@ -92,6 +94,10 @@ export default function StaffCreate({ onCreated }) {
         <div className="space-y-1.5">
           <Label htmlFor="sc-email" className="text-xs">Email</Label>
           <Input id="sc-email" type="email" autoComplete="off" placeholder="name@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="sc-phone" className="text-xs">Phone (optional)</Label>
+          <Input id="sc-phone" type="tel" autoComplete="off" placeholder="024 123 4567" value={phone} onChange={(e) => setPhone(e.target.value)} />
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="sc-role" className="text-xs">Role</Label>

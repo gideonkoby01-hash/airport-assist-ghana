@@ -15,7 +15,7 @@ const PasswordInput = React.forwardRef(({ className, ...props }, ref) => {
         ref={ref}
         {...props}
         type={shown ? "text" : "password"}
-        className={cn("pr-12", className)}
+        className={cn("pr-[5.5rem]", className)}
         autoCapitalize="none"
         autoCorrect="off"
         spellCheck={false}
@@ -26,9 +26,10 @@ const PasswordInput = React.forwardRef(({ className, ...props }, ref) => {
         aria-pressed={shown}
         aria-label={shown ? "Hide password" : "Show password"}
         title={shown ? "Hide password" : "Show password"}
-        className="absolute right-0 top-0 h-full w-11 grid place-items-center rounded-r-md text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+        className="absolute right-0 top-0 h-full px-3 inline-flex items-center gap-1.5 rounded-r-md text-sm font-medium text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
       >
         {shown ? <EyeOff className="w-4 h-4" aria-hidden="true" /> : <Eye className="w-4 h-4" aria-hidden="true" />}
+        <span aria-hidden="true">{shown ? "Hide" : "Show"}</span>
       </button>
     </div>
   );

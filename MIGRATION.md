@@ -320,6 +320,12 @@ select public.transfer_super_admin('the-admin@example.com');
 
 The person must be an active admin. The previous super admin becomes an ordinary admin.
 
+## Signing in: email or phone number, and staying signed in
+
+- **Email or phone number.** The Staff portal sign-in takes either. A **phone number** is tried first as a porter's login, then as a staff member's number. Supervisors (and any staff member) can sign in with the phone number saved on their account: it is the one on **My profile** (or on their supervisor directory entry), and an admin can enter it when creating the account (Admin > Staff accounts > Phone). The number is matched to exactly one active account; if two accounts share a number it signs nobody in, so give each person their own. The password is checked by the same sign-in service as an email sign-in, so two-step verification still applies. Function: `staffPhoneLogin` (deployed with the others).
+- **Stay signed in on this device** (ticked by default). Ticked: the sign-in is kept on that device (staff stay signed in until they sign out; a porter's session lasts 30 days instead of 12 hours) and the email or phone number is filled in next time. Unticked, for a shared computer: the sign-in ends when the browser is closed, and nothing is remembered. A password reset or switching a porter's login off still ends their sessions at once.
+- **Saving the password.** The site never stores a password. After a successful sign-in it asks the browser's own password manager to offer saving it (Chrome and Edge do; other browsers offer on their own), and the box has a **Show / Hide** button to check what was typed.
+
 ## Live address: airportassistops.com
 
 The system's address is **https://airportassistops.com** (the domain is registered at Namecheap). The site stays hosted on Cloudflare Pages; the address is wired up like this, once:

@@ -2,7 +2,7 @@ import { adminClient, clientIp } from '../_shared/auth.ts';
 import { HttpError, json, readBody, serve } from '../_shared/http.ts';
 import { normalizePhone } from '../_shared/phone.ts';
 import { spendTheSameTime, verifyPassword } from '../_shared/password.ts';
-import { signSession } from '../_shared/porterSession.ts';
+import { signSession, STAY_SIGNED_IN_HOURS } from '../_shared/porterSession.ts';
 import { sessionKey } from '../_shared/porterSessionGate.ts';
 
 // A porter signs in with their phone number and password. Every way of failing gives the same answer, in about the same time, so the
@@ -35,6 +35,7 @@ serve('porterLogin', async (req) => {
   if (!ok || !login || !porter) throw new HttpError(401, WRONG);
 
   await admin.from('porter_logins').update({ last_login_at: new Date().toISOString() }).eq('porter_id', login.porter_id);
-  const session = await signSession(login.porter_id, login.token_version, key);
+  // Staying signed in keeps the session for 30 days (a password reset or switching the login off still ends it at once).
+  const session = await signSession(login.porter_id, login.token_version, key, Date.now(), body.stay === true ? STAY_SIGNED_IN_HOURS : undefined);
   return json({ ...session, must_change_password: login.must_change_password, porter: { id: porter.id, name: porter.full_name } });
 });

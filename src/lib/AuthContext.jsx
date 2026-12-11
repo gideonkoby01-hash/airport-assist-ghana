@@ -2,6 +2,7 @@ import React, { createContext, useState, useContext, useEffect, useCallback } fr
 import { supabase } from '@/api/supabaseClient';
 import { api } from '@/api/db';
 import { legacyPermissions } from '@/lib/permissions';
+import { browserVisitHasEnded, clearBrowserVisitFlags } from '@/lib/staySignedIn';
 
 const AuthContext = createContext(undefined);
 
@@ -95,7 +96,14 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   useEffect(() => {
-    checkUserAuth();
+    // A sign-in made without "Stay signed in" is for one visit: when the browser was closed in between, it ends here.
+    (async () => {
+      if (browserVisitHasEnded()) {
+        await supabase.auth.signOut().catch(() => {});
+        clearBrowserVisitFlags();
+      }
+      checkUserAuth();
+    })();
     const { data: sub } = supabase.auth.onAuthStateChange((event) => {
       // Token refreshes keep the same user; only re-check when the identity or assurance can change.
       if (event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'USER_UPDATED' || event === 'MFA_CHALLENGE_VERIFIED') {
@@ -107,6 +115,7 @@ export const AuthProvider = ({ children }) => {
   }, [checkUserAuth]);
 
   const logout = async (shouldRedirect = true) => {
+    clearBrowserVisitFlags();
     await supabase.auth.signOut();
     setUser(null);
     setIsAuthenticated(false);

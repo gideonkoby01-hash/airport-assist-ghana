@@ -1,6 +1,8 @@
 import { adminClient, requireCaller } from '../_shared/auth.ts';
 import { HttpError, json, readBody, serve } from '../_shared/http.ts';
 import { generateTempPassword } from '../_shared/tempPassword.ts';
+import { normalizePhone } from '../_shared/phone.ts';
+import { findStaffByPhone } from '../_shared/staffPhone.ts';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -15,6 +17,11 @@ serve('createStaffAccount', async (req) => {
   const email = String(body.email ?? '').trim().toLowerCase();
   const fullName = String(body.full_name ?? '').trim().slice(0, 120);
   const role = String(body.role ?? '');
+  // An optional phone number: the person can then sign in with it as well as with their email. One number belongs to one account.
+  const phoneText = String(body.phone ?? '').trim();
+  const phone = phoneText ? normalizePhone(phoneText) : null;
+  if (phoneText && !phone) throw new HttpError(400, 'Enter a valid phone number, for example 024 123 4567.');
+  if (phone && (await findStaffByPhone(admin, phone)).status !== 'none') throw new HttpError(409, 'Another staff account already uses that phone number.');
   if (!EMAIL_REGEX.test(email)) throw new HttpError(400, 'Enter a valid email address.');
   if (!fullName) throw new HttpError(400, 'Enter the person\'s full name.');
   // "supervisor", or the key of a role from the Roles screen (the older "management" and "accounts" mean General manager and Accounts manager).
@@ -57,7 +64,7 @@ serve('createStaffAccount', async (req) => {
 
   const { error: flagError } = await admin
     .from('profiles')
-    .update({ must_change_password: true, full_name: fullName, updated_by_id: caller.id, ...(staffRoleKey ? { staff_role: staffRoleKey } : {}) })
+    .update({ must_change_password: true, full_name: fullName, updated_by_id: caller.id, ...(phone ? { phone } : {}), ...(staffRoleKey ? { staff_role: staffRoleKey } : {}) })
     .eq('id', created.user.id);
   if (flagError) {
     // Do not leave an account that never has to change its temporary password.

@@ -2,7 +2,7 @@
 import { assertEquals } from 'jsr:@std/assert@1';
 import { normalizePhone } from './phone.ts';
 import { hashPassword, passwordProblem, spendTheSameTime, verifyPassword } from './password.ts';
-import { signSession, verifySession } from './porterSession.ts';
+import { signSession, STAY_SIGNED_IN_HOURS, verifySession } from './porterSession.ts';
 
 const key = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32))));
 const otherKey = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32))));
@@ -61,4 +61,12 @@ Deno.test('a session token cannot be forged, altered or used with another key', 
   const forged = btoa(JSON.stringify({ p: 'porter-2', tv: 1, iat: 1, exp: 9999999999 })).replace(/=+$/, '');
   assertEquals(await verifySession(`${v}.${forged}.${sig}`, key, now), null);
   for (const bad of ['', 'x', 'v2.a.b', 'v1..', 'v1.a', null, undefined, 42]) assertEquals(await verifySession(bad, key, now), null, String(bad));
+});
+
+Deno.test('staying signed in lasts 30 days, and the token still ends when it runs out', async () => {
+  const now = Date.UTC(2026, 11, 1, 8, 0, 0);
+  const { token, expires_at } = await signSession('porter-1', 1, key, now, STAY_SIGNED_IN_HOURS);
+  assertEquals(expires_at, '2026-12-31T08:00:00.000Z');
+  assertEquals((await verifySession(token, key, now + 29 * 24 * 3600 * 1000))?.p, 'porter-1');
+  assertEquals(await verifySession(token, key, now + 31 * 24 * 3600 * 1000), null);
 });
