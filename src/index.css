@@ -329,7 +329,7 @@
 /* ---- Staff sign-in and the other account screens: a dark airport stage with a faded photo, drifting light and a card that rises into place.
    Every animation is switched off for people who prefer reduced motion. ---- */
 .auth-stage { background: radial-gradient(120% 90% at 20% 0%, #17406f 0%, #0b213c 55%, #07162a 100%); color: #fff; }
-.auth-photo { opacity: 0.2; filter: grayscale(0.35) contrast(1.05); mix-blend-mode: luminosity; }
+.auth-photo { opacity: 0.34; filter: grayscale(0.15) contrast(1.08); mix-blend-mode: luminosity; }
 .auth-vignette { background: radial-gradient(80% 70% at 50% 40%, transparent 0%, rgba(7, 22, 42, 0.55) 70%, rgba(7, 22, 42, 0.9) 100%); }
 .auth-orb { filter: blur(70px); border-radius: 9999px; }
 .auth-grid { background-image: linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px); background-size: 56px 56px;
