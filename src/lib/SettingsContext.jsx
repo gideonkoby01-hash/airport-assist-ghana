@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { api } from "@/api/db";
 import { PUBLIC_DEFAULTS } from "@/lib/publicSettings";
+import { adoptThemeColour } from "@/lib/themeColour";
 import { readCachedPublicSite, writeCachedPublicSite } from "@/lib/publicSite";
 
 const remembered = () => readCachedPublicSite(typeof localStorage === "undefined" ? undefined : localStorage);
@@ -19,6 +20,7 @@ export function SettingsProvider({ children }) {
       const saved = await api.settings.getPublic();
       const next = { ...PUBLIC_DEFAULTS, ...saved };
       setSettings(next);
+      adoptThemeColour(next.theme_color);
       writeCachedPublicSite(typeof localStorage === "undefined" ? undefined : localStorage, next.public_site_enabled);
     } catch {
       setSettings(startingSettings());

@@ -343,6 +343,8 @@ The public website is closed by default, so the bare address opens the Staff por
 
 The public website is **closed by default**: the address of the site (`/`) goes straight to the staff sign-in (or to the dashboard if already signed in). To open it, the **super admin** uses the same switch. For a client who only wants the operational dashboards, leave it closed. The switch is in **Admin > Settings > Public website** (with a confirmation). Anyone with Settings can see whether it is open, but only the super admin can change it (while no super admin has been set, any admin can).
 
+**Theme colour.** **Admin > Settings > Theme colour** (super admin only) sets the colour of the staff dashboards, porter page and sign-in card: six ready-made colours (green, teal, blue, gold, plum, crimson) or any custom colour. Choosing previews it on that screen; **Save theme colour** makes it the colour everyone sees. It is stored as the public setting `theme_color` (a preset name or `#rrggbb`) and remembered in the browser so the page does not flash the old colour on load. The public website keeps its own gold and navy look. Charts keep their fixed green series.
+
 When it is closed:
 - The home page, booking, payment and privacy pages (`/`, `/book`, `/pay`, `/pay/return`, `/privacy`) send visitors to the staff sign-in. Sign-in, forgot password and reset password still work, and every staff dashboard is untouched.
 - The booking, guest photo upload, discount check and online payment functions refuse requests from the public (staff at the desk can still make bookings). Bookings already made, and their payments, are not affected.

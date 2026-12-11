@@ -12,4 +12,5 @@ export const PUBLIC_DEFAULTS = {
   porter_commission_per_passenger: "30",
   supervisor_commission_per_signup: "50",
   paystack_enabled: "false",
+  theme_color: "green",
 };
