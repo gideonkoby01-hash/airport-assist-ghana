@@ -1,7 +1,7 @@
 <mjml>
   <mj-head>
     <mj-title>Your invoice from Airport Assist Ghana</mj-title>
-    <mj-preview>Invoice {{reference}}: {{status_line}}. Total {{total_line}}.</mj-preview>
+    <mj-preview>Invoice {{invoice_number}}: {{status_line}}. Total {{total_line}}.</mj-preview>
     <mj-attributes>
       <mj-all font-family="Arial, Helvetica, Arial, sans-serif" />
       <mj-section background-color="#ffffff" padding="0 36px" />
@@ -17,104 +17,58 @@
     </mj-attributes>
   </mj-head>
   <mj-body background-color="#ffffff" width="600px">
-    <mj-wrapper padding="28px 12px" background-color="#ffffff">
-      <mj-section background-color="#0b213c" padding="24px 36px" border-radius="8px 8px 0 0">
+    <mj-wrapper padding="16px 8px" background-color="#ffffff">
+      <mj-section background-color="#0b213c" padding="20px 16px" border-radius="8px 8px 0 0">
         <mj-column>
-          <mj-image src="{{logo_url}}" alt="Airport Assist Ghana" width="40px" align="center" padding="0 0 12px" />
-          <mj-text align="center" font-size="12px" letter-spacing="4px" font-weight="700" text-transform="uppercase" color="#ffffff">Airport Assist Ghana</mj-text>
+          <mj-image src="{{logo_url}}" alt="Airport Assist Ghana" width="40px" align="center" padding="0 0 10px" />
+          <mj-text align="center" font-size="12px" letter-spacing="3px" font-weight="700" text-transform="uppercase" color="#ffffff">Airport Assist Ghana</mj-text>
           <mj-text align="center" mj-class="goldbar" padding="6px 0 0">Invoice</mj-text>
         </mj-column>
       </mj-section>
-      <mj-section padding="36px 36px 8px">
+      <mj-section padding="24px 20px 4px">
         <mj-column>
-          <mj-text mj-class="h" font-size="26px" line-height="1.2" padding="0 0 8px">Invoice {{reference}}</mj-text>
-          <mj-text mj-class="muted" font-size="15px">Thank you, {{first_name}}. This is your invoice and confirmation of payment for the service below.</mj-text>
+          <mj-text mj-class="h" font-size="22px" line-height="1.25" padding="0 0 6px">Invoice {{invoice_number}}</mj-text>
+          <mj-text mj-class="muted" font-size="14px">Thank you, {{first_name}}. This is your invoice and confirmation of payment.</mj-text>
         </mj-column>
       </mj-section>
-      <mj-section padding="20px 36px 0"><mj-column><mj-text mj-class="label" padding="0 0 6px">Invoice details</mj-text></mj-column></mj-section>
-      <mj-section padding="0 36px">
-        <mj-group background-color="#f7f9fc">
-          <mj-column padding="10px 20px"><mj-text mj-class="label">Invoice number</mj-text></mj-column>
-          <mj-column padding="10px 20px"><mj-text align="right" font-size="15px" font-weight="700">{{reference}}</mj-text></mj-column>
-        </mj-group>
+      <mj-section padding="14px 20px 4px">
+        <mj-column background-color="#f1f7f3" border-radius="8px" padding="16px 16px">
+          <mj-text mj-class="label" padding="0 0 4px">Total</mj-text>
+          <mj-text mj-class="h" font-size="28px" line-height="1.2" padding="0 0 4px">{{total_line}}</mj-text>
+          <mj-text font-size="14px" font-weight="700" color="#1b7f4f" padding="0">{{status_line}}</mj-text>
+        </mj-column>
       </mj-section>
-      <mj-section padding="0 36px">
-        <mj-group background-color="#f7f9fc">
-          <mj-column padding="10px 20px"><mj-text mj-class="label">Date</mj-text></mj-column>
-          <mj-column padding="10px 20px"><mj-text align="right" font-size="15px" font-weight="700">{{invoice_date}}</mj-text></mj-column>
-        </mj-group>
-      </mj-section>
-      <mj-section padding="0 36px">
-        <mj-group background-color="#f7f9fc">
-          <mj-column padding="10px 20px"><mj-text mj-class="label">Billed to</mj-text></mj-column>
-          <mj-column padding="10px 20px"><mj-text align="right" font-size="15px" font-weight="700">{{bill_to}}</mj-text></mj-column>
-        </mj-group>
-      </mj-section>
-      <mj-section padding="0 36px">
-        <mj-group background-color="#f7f9fc">
-          <mj-column padding="10px 20px"><mj-text mj-class="label">Status</mj-text></mj-column>
-          <mj-column padding="10px 20px"><mj-text align="right" font-size="15px" font-weight="700">{{status_line}}</mj-text></mj-column>
-        </mj-group>
-      </mj-section>
-      <mj-section padding="20px 36px 0"><mj-column><mj-text mj-class="label" padding="0 0 6px">Service</mj-text></mj-column></mj-section>
-      <mj-section padding="0 36px">
-        <mj-group background-color="#f7f9fc">
-          <mj-column padding="10px 20px"><mj-text mj-class="label">Service</mj-text></mj-column>
-          <mj-column padding="10px 20px"><mj-text align="right" font-size="15px" font-weight="700">{{service_line}}</mj-text></mj-column>
-        </mj-group>
-      </mj-section>
-      <mj-section padding="0 36px">
-        <mj-group background-color="#f7f9fc">
-          <mj-column padding="10px 20px"><mj-text mj-class="label">Passengers</mj-text></mj-column>
-          <mj-column padding="10px 20px"><mj-text align="right" font-size="15px" font-weight="700">{{qty_line}}</mj-text></mj-column>
-        </mj-group>
-      </mj-section>
-      <mj-section padding="0 36px">
-        <mj-group background-color="#f7f9fc">
-          <mj-column padding="10px 20px"><mj-text mj-class="label">Price per passenger</mj-text></mj-column>
-          <mj-column padding="10px 20px"><mj-text align="right" font-size="15px" font-weight="700">{{unit_line}}</mj-text></mj-column>
-        </mj-group>
-      </mj-section>
-      <mj-section padding="0 36px">
-        <mj-group background-color="#f7f9fc">
-          <mj-column padding="10px 20px"><mj-text mj-class="label">Subtotal</mj-text></mj-column>
-          <mj-column padding="10px 20px"><mj-text align="right" font-size="15px" font-weight="700">{{subtotal_line}}</mj-text></mj-column>
-        </mj-group>
-      </mj-section>
-      <mj-section padding="0 36px">
-        <mj-group background-color="#f7f9fc">
-          <mj-column padding="10px 20px"><mj-text mj-class="label">Discount</mj-text></mj-column>
-          <mj-column padding="10px 20px"><mj-text align="right" font-size="15px" font-weight="700">{{discount_line}}</mj-text></mj-column>
-        </mj-group>
-      </mj-section>
-      <mj-section padding="0 36px">
-        <mj-group background-color="#f7f9fc">
-          <mj-column padding="10px 20px"><mj-text mj-class="label">Total</mj-text></mj-column>
-          <mj-column padding="10px 20px"><mj-text align="right" font-size="15px" font-weight="700">{{total_line}}</mj-text></mj-column>
-        </mj-group>
-      </mj-section>
-      <mj-section padding="0 36px">
-        <mj-group background-color="#f7f9fc">
-          <mj-column padding="10px 20px"><mj-text mj-class="label">Paid</mj-text></mj-column>
-          <mj-column padding="10px 20px"><mj-text align="right" font-size="15px" font-weight="700">{{paid_line}}</mj-text></mj-column>
-        </mj-group>
-      </mj-section>
-      <mj-section padding="0 36px">
-        <mj-group background-color="#f7f9fc">
-          <mj-column padding="10px 20px"><mj-text mj-class="label">Paid by</mj-text></mj-column>
-          <mj-column padding="10px 20px"><mj-text align="right" font-size="15px" font-weight="700">{{method_line}}</mj-text></mj-column>
-        </mj-group>
-      </mj-section>
-      <mj-section padding="0 36px">
-        <mj-group background-color="#f7f9fc">
-          <mj-column padding="10px 20px"><mj-text mj-class="label">Balance due</mj-text></mj-column>
-          <mj-column padding="10px 20px"><mj-text align="right" font-size="15px" font-weight="700">{{balance_line}}</mj-text></mj-column>
-        </mj-group>
-      </mj-section>
-      <mj-section padding="24px 36px 40px"><mj-column><mj-text font-size="15px">Keep this email as your invoice and receipt. If anything looks wrong, contact the Airport Assist desk and quote invoice {{reference}}.</mj-text></mj-column></mj-section>
-      <mj-section background-color="#0b213c" padding="26px 36px 30px" border-radius="0 0 8px 8px">
+      <mj-section padding="16px 20px 0">
         <mj-column>
-          <mj-text mj-class="h" align="center" font-size="17px" color="#ffffff" padding="0 0 8px">Airport Assist Ghana</mj-text>
+          <mj-text mj-class="label" padding="0 0 2px">Invoice details</mj-text>
+          <mj-table padding="0" cellpadding="0" cellspacing="0" width="100%" table-layout="fixed">
+            <tr><td style="padding:11px 0;border-bottom:1px solid #e5e7eb;color:#5a697c;font-size:13px;width:42%;vertical-align:top">Invoice number</td><td style="padding:11px 0;border-bottom:1px solid #e5e7eb;text-align:right;font-size:14px;font-weight:700;color:#0b213c;vertical-align:top">{{invoice_number}}</td></tr>
+            <tr><td style="padding:11px 0;border-bottom:1px solid #e5e7eb;color:#5a697c;font-size:13px;width:42%;vertical-align:top">Date</td><td style="padding:11px 0;border-bottom:1px solid #e5e7eb;text-align:right;font-size:14px;font-weight:700;color:#0b213c;vertical-align:top">{{invoice_date}}</td></tr>
+            <tr><td style="padding:11px 0;border-bottom:1px solid #e5e7eb;color:#5a697c;font-size:13px;width:42%;vertical-align:top">Billed to</td><td style="padding:11px 0;border-bottom:1px solid #e5e7eb;text-align:right;font-size:14px;font-weight:700;color:#0b213c;vertical-align:top">{{bill_to}}</td></tr>
+            <tr><td style="padding:11px 0;border-bottom:1px solid #e5e7eb;color:#5a697c;font-size:13px;width:42%;vertical-align:top">Booking reference</td><td style="padding:11px 0;border-bottom:1px solid #e5e7eb;text-align:right;font-size:14px;font-weight:700;color:#0b213c;vertical-align:top">{{reference}}</td></tr>
+          </mj-table>
+        </mj-column>
+      </mj-section>
+      <mj-section padding="16px 20px 0">
+        <mj-column>
+          <mj-text mj-class="label" padding="0 0 2px">Service</mj-text>
+          <mj-table padding="0" cellpadding="0" cellspacing="0" width="100%" table-layout="fixed">
+            <tr><td style="padding:11px 0;border-bottom:1px solid #e5e7eb;color:#5a697c;font-size:13px;width:42%;vertical-align:top">Service</td><td style="padding:11px 0;border-bottom:1px solid #e5e7eb;text-align:right;font-size:14px;font-weight:700;color:#0b213c;vertical-align:top">{{service_line}}</td></tr>
+            <tr><td style="padding:11px 0;border-bottom:1px solid #e5e7eb;color:#5a697c;font-size:13px;width:42%;vertical-align:top">Passengers</td><td style="padding:11px 0;border-bottom:1px solid #e5e7eb;text-align:right;font-size:14px;font-weight:700;color:#0b213c;vertical-align:top">{{qty_line}}</td></tr>
+            <tr><td style="padding:11px 0;border-bottom:1px solid #e5e7eb;color:#5a697c;font-size:13px;width:42%;vertical-align:top">Price per passenger</td><td style="padding:11px 0;border-bottom:1px solid #e5e7eb;text-align:right;font-size:14px;font-weight:700;color:#0b213c;vertical-align:top">{{unit_line}}</td></tr>
+            <tr><td style="padding:11px 0;border-bottom:1px solid #e5e7eb;color:#5a697c;font-size:13px;width:42%;vertical-align:top">Subtotal</td><td style="padding:11px 0;border-bottom:1px solid #e5e7eb;text-align:right;font-size:14px;font-weight:700;color:#0b213c;vertical-align:top">{{subtotal_line}}</td></tr>
+            <tr><td style="padding:11px 0;border-bottom:1px solid #e5e7eb;color:#5a697c;font-size:13px;width:42%;vertical-align:top">Discount</td><td style="padding:11px 0;border-bottom:1px solid #e5e7eb;text-align:right;font-size:14px;font-weight:700;color:#0b213c;vertical-align:top">{{discount_line}}</td></tr>
+            <tr><td style="padding:11px 0;border-bottom:1px solid #e5e7eb;color:#5a697c;font-size:13px;width:42%;vertical-align:top">Total</td><td style="padding:11px 0;border-bottom:1px solid #e5e7eb;text-align:right;font-size:16px;font-weight:700;color:#0b213c;vertical-align:top">{{total_line}}</td></tr>
+            <tr><td style="padding:11px 0;border-bottom:1px solid #e5e7eb;color:#5a697c;font-size:13px;width:42%;vertical-align:top">Paid</td><td style="padding:11px 0;border-bottom:1px solid #e5e7eb;text-align:right;font-size:14px;font-weight:700;color:#0b213c;vertical-align:top">{{paid_line}}</td></tr>
+            <tr><td style="padding:11px 0;border-bottom:1px solid #e5e7eb;color:#5a697c;font-size:13px;width:42%;vertical-align:top">Paid by</td><td style="padding:11px 0;border-bottom:1px solid #e5e7eb;text-align:right;font-size:14px;font-weight:700;color:#0b213c;vertical-align:top">{{method_line}}</td></tr>
+            <tr><td style="padding:11px 0;border-bottom:1px solid #e5e7eb;color:#5a697c;font-size:13px;width:42%;vertical-align:top">Balance due</td><td style="padding:11px 0;border-bottom:1px solid #e5e7eb;text-align:right;font-size:16px;font-weight:700;color:#0b213c;vertical-align:top">{{balance_line}}</td></tr>
+          </mj-table>
+        </mj-column>
+      </mj-section>
+      <mj-section padding="20px 20px 24px"><mj-column><mj-text font-size="14px">Keep this email as your invoice and receipt. If anything looks wrong, contact the Airport Assist desk and quote invoice {{invoice_number}}.</mj-text></mj-column></mj-section>
+      <mj-section background-color="#0b213c" padding="22px 20px 24px" border-radius="0 0 8px 8px">
+        <mj-column>
+          <mj-text mj-class="h" align="center" font-size="16px" color="#ffffff" padding="0 0 6px">Airport Assist Ghana</mj-text>
           <mj-text align="center" font-size="12px" line-height="1.7" color="#ffffff" padding="0">This invoice was sent about booking {{reference}}. If you did not buy this service, please contact Airport Assist Ghana.</mj-text>
         </mj-column>
       </mj-section>
