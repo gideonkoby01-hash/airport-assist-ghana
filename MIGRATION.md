@@ -281,7 +281,7 @@ Use a private window and a second email address for the passenger.
 - **Uptime**: point a monitor (UptimeRobot, Better Stack, or similar) at `https://<project-ref>.supabase.co/functions/v1/health` and at your site, alerting a phone, not only email. `health` answers 200 only when the functions and the database both work.
 - **Errors**: this guide does not set up an error tracker (Sentry or similar) because that needs your account. Until then, Edge Functions > Logs is the place to look; every failure shows a short reference code that the person saw on screen.
 - **Backups**: use a paid Supabase plan with point-in-time recovery. Rehearse a restore into a second (staging) project once before launch and again every three months. Write down how much data loss you can accept (suggested: one hour) and how fast you must be back (suggested: four hours).
-- **Content-Security-Policy**: `public/_headers` sends it in report-only mode. After a week of normal use with no policy messages in the browser console on the main screens, rename `Content-Security-Policy-Report-Only` to `Content-Security-Policy` in that file and deploy.
+- **Content-Security-Policy**: `public/_headers` enforces it (together with HSTS, no-framing, no-sniffing and a locked-down permissions policy). If a future feature needs another host (a payment widget, a map), add it to the matching directive in that file.
 - **CI**: `.github/workflows/ci.yml` runs lint, types, tests, the build, the function checks and the database tests on every pull request. It has not yet run on GitHub; open a pull request and look at the Actions tab.
 - **Integrity check**: once a month an admin can call the `integrityCheck` function (or run `select * from data_integrity_check();`); every count should be 0.
 

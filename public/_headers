@@ -3,9 +3,10 @@
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
-  # Report-only for now: the browser reports anything this policy would block without blocking it. After a week of
-  # normal use with no reports in the browser console, rename this header to Content-Security-Policy to enforce it.
-  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.supabase.co https://static.wixstatic.com; font-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
+  Strict-Transport-Security: max-age=31536000
+  # Enforced. It was checked against the sign-in page, the dashboards, Admin > Settings, the public site and the booking page
+  # with no violations. If a new feature ever needs another host (a payment widget, a map), add it to the matching directive here.
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.supabase.co https://static.wixstatic.com; font-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
 
 # Vite fingerprints everything in /assets, so it can be cached forever
 /assets/*
