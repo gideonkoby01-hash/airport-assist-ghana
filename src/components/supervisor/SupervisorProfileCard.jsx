@@ -10,7 +10,7 @@ export function SupervisorProfilePlaceholder() {
     <div className="rounded-2xl border border-border bg-card overflow-hidden">
       <div className="bg-primary px-5 sm:px-6 py-4 flex items-center gap-2.5">
         <span className="h-5 w-1 rounded-full bg-accent" />
-        <h3 className="text-sm font-semibold tracking-wide text-primary-foreground uppercase">Meet Your Supervisor</h3>
+        <h3 className="text-sm font-semibold tracking-wide text-primary-foreground">Meet Your Supervisor</h3>
       </div>
       <div className="p-5 sm:p-6">
         <div className="flex items-center gap-4 rounded-xl border border-dashed border-border p-4">
@@ -38,7 +38,7 @@ export default function SupervisorProfileCard({ profile, heading = "Meet Your Su
     <div className="rounded-2xl border border-border bg-card overflow-hidden shadow-sm">
       <div className="bg-primary px-5 sm:px-6 py-4 flex items-center gap-2.5">
         <span className="h-5 w-1 rounded-full bg-accent" />
-        <h3 className="text-sm font-semibold tracking-wide text-primary-foreground uppercase">{heading}</h3>
+        <h3 className="text-sm font-semibold tracking-wide text-primary-foreground">{heading}</h3>
       </div>
 
       <div className="p-5 sm:p-6">
@@ -56,7 +56,7 @@ export default function SupervisorProfileCard({ profile, heading = "Meet Your Su
                 <p className="text-xl font-bold text-foreground break-words">
                   {p.full_name || "Airport Assist Supervisor"}
                 </p>
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-accent mt-0.5">
+                <p className="text-xs font-semibold text-brand mt-0.5">
                   {p.title || "Airport Assist Supervisor"}
                 </p>
               </div>
@@ -85,7 +85,7 @@ export default function SupervisorProfileCard({ profile, heading = "Meet Your Su
 
         {p.bio && (
           <div className="mt-5 pt-4 border-t border-border">
-            <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold mb-1">About</p>
+            <p className="text-xs text-muted-foreground font-semibold mb-1">About</p>
             <p className="text-sm text-foreground leading-relaxed whitespace-pre-line">{p.bio}</p>
           </div>
         )}

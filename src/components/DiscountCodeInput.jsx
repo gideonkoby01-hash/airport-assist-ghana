@@ -75,7 +75,7 @@ export default function DiscountCodeInput({ applied, onApplied, onRemoved, packa
   return (
     <section className="bg-card rounded-2xl border border-border p-5 space-y-3">
       <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
-        <Tag className="w-4 h-4 text-accent" /> Discount Code
+        <Tag className="w-4 h-4 text-brand" /> Discount Code
       </h3>
       <div className="flex flex-col sm:flex-row gap-2">
         <Input

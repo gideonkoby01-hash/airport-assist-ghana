@@ -57,7 +57,7 @@ export default function BookingFinancials() {
   return (
     <div className="bg-card rounded-2xl border border-border p-5">
       <h3 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
-        <BarChart3 className="w-4 h-4 text-accent" /> Booking Value & Discounts
+        <BarChart3 className="w-4 h-4 text-brand" /> Booking Value & Discounts
       </h3>
       {loading ? (
         <p className="text-sm text-muted-foreground">Calculating booking figures…</p>

@@ -168,7 +168,7 @@ export default function PorterManager() {
     <div className="space-y-5">
       <div className="bg-card rounded-2xl border border-border p-5">
         <h3 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
-          <Plus className="w-4 h-4 text-accent" /> Add Porter
+          <Plus className="w-4 h-4 text-brand" /> Add Porter
         </h3>
         <div className="flex flex-col sm:flex-row gap-3 items-end">
           <div className="space-y-1.5 flex-1 w-full">
@@ -189,7 +189,7 @@ export default function PorterManager() {
 
       {issued && (
         <div role="status" className="rounded-2xl border border-accent/40 bg-accent/5 p-5 space-y-3">
-          <h3 className="text-sm font-semibold flex items-center gap-2"><KeyRound className="w-4 h-4 text-accent" /> Sign-in details for {issued.name}</h3>
+          <h3 className="text-sm font-semibold flex items-center gap-2"><KeyRound className="w-4 h-4 text-brand" /> Sign-in details for {issued.name}</h3>
           <dl className="text-sm grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
             <dt className="text-muted-foreground">Phone number</dt><dd className="font-medium">{issued.phone}</dd>
             <dt className="text-muted-foreground">Temporary password</dt><dd className="font-mono font-semibold break-all select-all">{issued.password}</dd>
@@ -204,7 +204,7 @@ export default function PorterManager() {
 
       <div className="bg-card rounded-2xl border border-border p-5">
         <h3 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
-          <Luggage className="w-4 h-4 text-accent" /> Porter Directory
+          <Luggage className="w-4 h-4 text-brand" /> Porter Directory
         </h3>
         {loading ? (
           <div className="flex items-center text-muted-foreground text-sm py-4">

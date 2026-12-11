@@ -42,7 +42,7 @@ export default function SupervisorProfileDialog({ profile }) {
             <p className="text-xl font-bold text-foreground break-words">
               {p.full_name || "Airport Assist Supervisor"}
             </p>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-accent mt-0.5">
+            <p className="text-xs font-semibold text-brand mt-0.5">
               {p.title || "Airport Assist Supervisor"}
             </p>
 
@@ -67,7 +67,7 @@ export default function SupervisorProfileDialog({ profile }) {
         </div>
 
         <div className="pt-4 border-t border-border">
-          <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold mb-1">About</p>
+          <p className="text-xs text-muted-foreground font-semibold mb-1">About</p>
           <p className="text-sm text-foreground leading-relaxed whitespace-pre-line">
             {p.bio || "No introduction has been added yet."}
           </p>

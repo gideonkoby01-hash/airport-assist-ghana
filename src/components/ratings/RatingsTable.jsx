@@ -27,7 +27,7 @@ export default function RatingsTable({ rows, loading, onView, hasMore, loadingMo
       <div className="hidden md:block bg-card rounded-2xl border border-border overflow-x-auto">
         <table className="w-full text-sm min-w-[920px]">
           <thead>
-            <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted-foreground">
+            <tr className="border-b border-border text-left text-xs text-muted-foreground">
               <th className="px-4 py-3 font-medium">Booking Ref</th>
               <th className="px-4 py-3 font-medium">Passenger</th>
               <th className="px-4 py-3 font-medium">Package</th>

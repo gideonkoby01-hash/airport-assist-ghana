@@ -110,7 +110,7 @@ export default function ManagementNotifications({ userId, onUnreadChange }) {
                     <Link
                       to={`/bookings/${n.booking_id}`}
                       onClick={(e) => { e.stopPropagation(); markRead(n); }}
-                      className="text-xs text-accent hover:underline mt-2 inline-block"
+                      className="text-xs text-brand hover:underline mt-2 inline-block"
                     >
                       View booking {n.booking_reference} →
                     </Link>
@@ -119,7 +119,7 @@ export default function ManagementNotifications({ userId, onUnreadChange }) {
                     <Link
                       to={n.link_path}
                       onClick={(e) => { e.stopPropagation(); markRead(n); }}
-                      className="text-xs text-accent hover:underline mt-2 inline-block ml-2"
+                      className="text-xs text-brand hover:underline mt-2 inline-block ml-2"
                     >
                       {n.type === "shift_report" ? "View shift reports" : n.type === "staff_request" ? "View staff requests" : "Open"} →
                     </Link>

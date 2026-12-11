@@ -77,7 +77,7 @@ export default function ExportPanel() {
 
   return (
     <div className="bg-card rounded-2xl border border-border p-5">
-      <h3 className="text-sm font-semibold mb-1 flex items-center gap-2"><Download className="w-4 h-4 text-accent" aria-hidden="true" /> Export for the accountant</h3>
+      <h3 className="text-sm font-semibold mb-1 flex items-center gap-2"><Download className="w-4 h-4 text-brand" aria-hidden="true" /> Export for the accountant</h3>
       <p className="text-xs text-muted-foreground mb-4">
         Downloads a spreadsheet (CSV) for the dates chosen, by the day each record was created. The payments file is the money ledger: payments, refunds and write-offs.
       </p>

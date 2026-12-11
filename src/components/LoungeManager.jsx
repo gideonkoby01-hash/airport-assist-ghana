@@ -66,7 +66,7 @@ export default function LoungeManager() {
     <div className="space-y-5">
       <div className="bg-card rounded-2xl border border-border p-5">
         <h3 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
-          <Plus className="w-4 h-4 text-accent" /> Add Lounge
+          <Plus className="w-4 h-4 text-brand" /> Add Lounge
         </h3>
         <div className="flex flex-col sm:flex-row gap-3 items-end">
           <div className="space-y-1.5 flex-1 w-full">
@@ -86,7 +86,7 @@ export default function LoungeManager() {
 
       <div className="bg-card rounded-2xl border border-border p-5">
         <h3 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
-          <Armchair className="w-4 h-4 text-accent" /> Lounges
+          <Armchair className="w-4 h-4 text-brand" /> Lounges
         </h3>
         {loading ? (
           <div className="flex items-center text-muted-foreground text-sm py-4">

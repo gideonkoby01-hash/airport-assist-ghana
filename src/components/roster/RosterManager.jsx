@@ -199,7 +199,7 @@ export default function RosterManager({ canManage = false, highlightPerson = nul
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-lg font-semibold text-foreground flex items-center gap-2"><CalendarDays className="w-5 h-5 text-accent" aria-hidden="true" /> Shift roster</h2>
+        <h2 className="text-lg font-semibold text-foreground flex items-center gap-2"><CalendarDays className="w-5 h-5 text-brand" aria-hidden="true" /> Shift roster</h2>
         <p className="text-xs text-muted-foreground mt-0.5">Four shifts take turns on the morning (M) and the night (N); the other two are off (O). Made a month at a time.</p>
       </div>
 
@@ -315,7 +315,7 @@ export default function RosterManager({ canManage = false, highlightPerson = nul
               <div className="grid sm:grid-cols-2 gap-x-8 gap-y-5">
                 {[1, 2, 3, 4].map((g) => (
                   <div key={g}>
-                    <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Shift {SHIFT_NAMES[g - 1]}</h4>
+                    <h4 className="text-xs font-semibold text-muted-foreground">Shift {SHIFT_NAMES[g - 1]}</h4>
                     <ul className="divide-y divide-border/60">
                       {groupNames(data.members, g).map((m) => (
                         <PersonRow key={m.person_id} m={m} editable={editable} busy={busy}

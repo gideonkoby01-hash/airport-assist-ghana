@@ -11,7 +11,7 @@ export default function SiteFooter() {
   const address = addressLines(settings.contact_address);
   const callHref = phones[0] ? `tel:${phones[0].replace(/[^\d+]/g, "")}` : "#contact";
   const link = "text-white/70 hover:text-white link-grow pb-0.5";
-  const head = "eyebrow text-accent mb-4";
+  const head = "eyebrow text-brand mb-4";
   return (
     <footer className="bg-[hsl(var(--site-dark))] text-white border-t-2" style={{ borderColor: "hsl(var(--accent))" }}>
       <div className="mx-auto max-w-6xl px-5 sm:px-8 pt-14 pb-10 grid md:grid-cols-12 gap-10">
@@ -52,15 +52,15 @@ export default function SiteFooter() {
 
         <div className="md:col-span-3 space-y-3 text-white/75">
           <div className="flex items-start gap-3 rounded-[14px] border border-white/15 bg-white/5 p-3">
-            <MapPin className="w-5 h-5 mt-0.5 shrink-0 text-accent" aria-hidden="true" />
+            <MapPin className="w-5 h-5 mt-0.5 shrink-0 text-brand" aria-hidden="true" />
             <div>
               <p className="font-semibold text-white">Accra International Airport</p>
               <p className="text-sm text-white/60">Open 24 hours, 7 days a week</p>
             </div>
           </div>
-          <a href={`mailto:${settings.contact_email}`} className="flex items-center gap-2 hover:text-white break-all"><Mail className="w-4 h-4 shrink-0 text-accent" aria-hidden="true" /> {settings.contact_email}</a>
+          <a href={`mailto:${settings.contact_email}`} className="flex items-center gap-2 hover:text-white break-all"><Mail className="w-4 h-4 shrink-0 text-brand" aria-hidden="true" /> {settings.contact_email}</a>
           {phones.map((p) => (
-            <a key={p} href={`tel:${p.replace(/[^\d+]/g, "")}`} className="flex items-center gap-2 hover:text-white"><Phone className="w-4 h-4 shrink-0 text-accent" aria-hidden="true" /> {p}</a>
+            <a key={p} href={`tel:${p.replace(/[^\d+]/g, "")}`} className="flex items-center gap-2 hover:text-white"><Phone className="w-4 h-4 shrink-0 text-brand" aria-hidden="true" /> {p}</a>
           ))}
           <p className="text-sm text-white/60">{address.join(", ")}</p>
         </div>

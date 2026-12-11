@@ -3,50 +3,97 @@
 @tailwind utilities;
 
 @layer base {
+  /* The dashboard palette. Canopy (deep green) carries actions and the sidebar's active item; Meadow (light green) is the theme colour:
+     highlights, chips, the lead figure on every screen. Fern is the green that reads as text and icons on white. Gold is kept small,
+     for ratings and the odd flag. Every colour here is a green-tinted neutral, never a grey, so the whole app reads as one family. */
   :root {
-    --background: 0 0% 100%;
-    --foreground: 213 68% 14%;
+    --background: 124 32% 96%;
+    --foreground: 152 52% 11%;
     --card: 0 0% 100%;
-    --card-foreground: 213 68% 14%;
+    --card-foreground: 152 52% 11%;
     --popover: 0 0% 100%;
-    --popover-foreground: 213 68% 14%;
-    --primary: 213 68% 14%;
+    --popover-foreground: 152 52% 11%;
+    --primary: 153 62% 20%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 210 40% 96%;
-    --secondary-foreground: 213 68% 14%;
-    --muted: 210 40% 96%;
-    --muted-foreground: 215 18% 36%;
-    --accent: 44 60% 47%;
-    --accent-foreground: 213 68% 14%;
-    --destructive: 0 72% 50%;
+    --secondary: 126 30% 92%;
+    --secondary-foreground: 152 52% 11%;
+    --muted: 126 28% 92%;
+    --muted-foreground: 150 13% 33%;
+    --accent: 130 56% 79%;
+    --accent-foreground: 153 62% 13%;
+    --brand: 152 62% 26%;
+    --good: 152 75% 22%;
+    --bad: 4 64% 46%;
+    --destructive: 2 68% 46%;
     --destructive-foreground: 0 0% 100%;
-    --border: 213 28% 90%;
-    --input: 213 28% 90%;
-    --ring: 44 60% 47%;
-    --chart-1: 213 68% 14%;
-    --chart-2: 44 60% 47%;
-    --chart-3: 197 37% 24%;
-    --chart-4: 43 74% 66%;
-    --chart-5: 27 87% 67%;
-    --radius: 0.5rem;
-    --canvas: 216 33% 97%;
+    --border: 128 22% 84%;
+    --input: 128 22% 82%;
+    --ring: 152 62% 30%;
+    --chart-1: 153 62% 20%;
+    --chart-2: 130 56% 62%;
+    --chart-3: 175 46% 34%;
+    --chart-4: 43 76% 52%;
+    --chart-5: 8 70% 54%;
+    --radius: 0.625rem;
+    --canvas: 124 32% 95%;
     --gold-text: 41 100% 27%;
-    --font-heading: ui-sans-serif, system-ui, sans-serif;
-    --font-body: ui-sans-serif, system-ui, sans-serif;
-    --font-display: ui-sans-serif, system-ui, sans-serif;
+    --font-heading: 'Bricolage Grotesque Variable', 'Hanken Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-body: 'Hanken Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Bricolage Grotesque Variable', 'Hanken Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-    --sidebar-background: 213 68% 14%;
-    --sidebar-foreground: 210 40% 90%;
-    --sidebar-primary: 44 60% 47%;
-    --sidebar-primary-foreground: 213 68% 14%;
-    --sidebar-accent: 213 60% 20%;
-    --sidebar-accent-foreground: 0 0% 100%;
-    --sidebar-border: 213 50% 22%;
-    --sidebar-ring: 44 60% 47%;
+    --sidebar-background: 128 40% 90%;
+    --sidebar-foreground: 152 48% 15%;
+    --sidebar-primary: 153 62% 20%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 128 42% 84%;
+    --sidebar-accent-foreground: 153 62% 14%;
+    --sidebar-border: 128 28% 80%;
+    --sidebar-ring: 152 62% 30%;
   }
 
-  /* Night mode: a light green background with deep green text and a deep green sidebar. Gold stays the accent. */
+  /* Night mode: a true dark. Deep forest green surfaces, Meadow green for actions and highlights. */
   .dark {
+    --background: 152 42% 6%;
+    --foreground: 126 30% 93%;
+    --card: 152 34% 9%;
+    --card-foreground: 126 30% 93%;
+    --popover: 152 34% 9%;
+    --popover-foreground: 126 30% 93%;
+    --primary: 130 54% 72%;
+    --primary-foreground: 153 62% 11%;
+    --secondary: 152 28% 14%;
+    --secondary-foreground: 126 30% 93%;
+    --muted: 152 28% 14%;
+    --muted-foreground: 135 14% 66%;
+    --accent: 150 40% 20%;
+    --accent-foreground: 130 54% 82%;
+    --brand: 130 54% 72%;
+    --good: 133 55% 66%;
+    --bad: 4 82% 68%;
+    --destructive: 2 70% 56%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 152 24% 19%;
+    --input: 152 24% 22%;
+    --ring: 130 54% 62%;
+    --chart-1: 130 54% 72%;
+    --chart-2: 152 50% 38%;
+    --chart-3: 175 50% 52%;
+    --chart-4: 43 80% 62%;
+    --chart-5: 8 74% 64%;
+    --canvas: 152 44% 5%;
+    --gold-text: 43 80% 62%;
+    --sidebar-background: 152 46% 7%;
+    --sidebar-foreground: 126 24% 86%;
+    --sidebar-primary: 130 54% 72%;
+    --sidebar-primary-foreground: 153 62% 11%;
+    --sidebar-accent: 152 34% 13%;
+    --sidebar-accent-foreground: 130 54% 84%;
+    --sidebar-border: 152 28% 15%;
+    --sidebar-ring: 130 54% 62%;
+  }
+
+  /* The public website keeps its own night theme: a light green page with deep green text. */
+  .dark .site {
     --background: 140 38% 89%;
     --foreground: 152 45% 11%;
     --card: 140 45% 96%;
@@ -61,8 +108,7 @@
     --muted-foreground: 150 22% 27%;
     --accent: 44 62% 47%;
     --accent-foreground: 152 55% 12%;
-    --destructive: 0 72% 46%;
-    --destructive-foreground: 0 0% 100%;
+    --brand: 152 55% 22%;
     --border: 140 24% 72%;
     --input: 140 24% 72%;
     --ring: 44 62% 47%;
@@ -95,13 +141,23 @@
 }
 
 @layer components {
-  /* The signed-in app: a cool grey canvas under white cards, Figtree for text, tabular numbers for money. */
+  /* The signed-in app: a pale green canvas under white panels. Hanken Grotesk for text, Bricolage Grotesque for headings and figures
+     (its width axis lets the big numbers be set condensed, like a departures board), tabular numbers for money. Panels are separated
+     by tone and a fine green hairline, not by shadows, and the corners follow the hierarchy: controls 8px, panels 12px, chips round. */
   .app-shell {
-    font-family: 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
+    font-family: var(--font-body);
     background: hsl(var(--canvas));
     color: hsl(var(--foreground));
     -webkit-font-smoothing: antialiased;
+    font-feature-settings: "ss01", "kern";
   }
+  .app-shell h1, .app-shell h2, .app-shell h3 { font-family: var(--font-heading); letter-spacing: -0.012em; }
+  .font-display { font-family: var(--font-display); }
+  .figure { font-family: var(--font-display); font-weight: 700; font-stretch: 82%; font-variant-numeric: tabular-nums lining-nums; letter-spacing: -0.02em; line-height: 1; }
+  .app-shell .rounded-2xl, .app-shell .rounded-3xl { border-radius: 0.75rem; }
+  .app-shell .rounded-xl { border-radius: 0.625rem; }
+  .app-shell .rounded-lg { border-radius: 0.5rem; }
+  .app-shell .shadow-sm, .app-shell .shadow, .app-shell .shadow-md, .app-shell .shadow-lg { box-shadow: none; }
   /* The public website: Plus Jakarta Sans for text, Sora for headings on dark, Playfair Display italic for accent words.
      The palette is a near-black ink, champagne gold, and an indigo to violet to crimson gradient on soft lavender tints. */
   .site {
@@ -133,6 +189,7 @@
     --border: 214 24% 88%;
     --ring: 44 72% 46%;
     --gold-text: 40 92% 27%;
+    --brand: 40 92% 28%;
     --sidebar-background: 214 60% 11%;
     --sidebar-foreground: 210 30% 92%;
   }
@@ -337,9 +394,9 @@
 .auth-card { background: #fff; color: hsl(var(--foreground));
   border: 1px solid rgba(255, 255, 255, 0.55); box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(212, 175, 55, 0.18); }
 /* The stage is dark in both themes, so the card always keeps the light palette (night mode's light-green colours would not read on it). */
-.auth-card { --background: 0 0% 100%; --foreground: 214 52% 12%; --card: 0 0% 100%; --card-foreground: 214 52% 12%; --popover: 0 0% 100%; --popover-foreground: 214 52% 12%;
-  --primary: 214 62% 14%; --primary-foreground: 0 0% 100%; --secondary: 210 33% 97%; --secondary-foreground: 214 52% 12%; --muted: 210 30% 95%; --muted-foreground: 214 16% 36%;
-  --accent: 44 72% 52%; --accent-foreground: 214 62% 12%; --destructive: 0 72% 50%; --destructive-foreground: 0 0% 100%; --border: 214 24% 88%; --input: 214 24% 88%; --ring: 44 72% 46%; }
+.auth-card { --background: 0 0% 100%; --foreground: 152 52% 11%; --card: 0 0% 100%; --card-foreground: 152 52% 11%; --popover: 0 0% 100%; --popover-foreground: 152 52% 11%;
+  --primary: 153 62% 20%; --primary-foreground: 0 0% 100%; --secondary: 126 30% 94%; --secondary-foreground: 152 52% 11%; --muted: 126 28% 94%; --muted-foreground: 150 13% 33%;
+  --accent: 130 56% 79%; --accent-foreground: 153 62% 13%; --brand: 152 62% 26%; --destructive: 2 68% 46%; --destructive-foreground: 0 0% 100%; --border: 128 22% 86%; --input: 128 22% 82%; --ring: 152 62% 30%; }
 .auth-flag { background: linear-gradient(90deg, #1f9d3a 0 33.34%, #fcd116 33.34% 66.67%, #ce1126 66.67% 100%); }
 .auth-glow-btn { position: relative; overflow: hidden; }
 .auth-glow-btn::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,.28) 50%, transparent 70%); transform: translateX(-130%) skewX(-18deg); }

@@ -76,7 +76,7 @@ export default function BookingRatingSection({ booking, user }) {
       <div className="bg-card rounded-2xl border border-border p-5">
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
-            <Star className="w-4 h-4 text-accent" /> Your Review
+            <Star className="w-4 h-4 text-brand" /> Your Review
           </h3>
           <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700">
             <CheckCircle2 className="w-3.5 h-3.5" /> Submitted
@@ -114,7 +114,7 @@ export default function BookingRatingSection({ booking, user }) {
   return (
     <div className="bg-card rounded-2xl border border-border p-5">
       <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
-        <Star className="w-4 h-4 text-accent" /> Rate Your Experience
+        <Star className="w-4 h-4 text-brand" /> Rate Your Experience
       </h3>
       <p className="text-sm text-muted-foreground mt-1">Your booking is complete. We would love your feedback.</p>
 

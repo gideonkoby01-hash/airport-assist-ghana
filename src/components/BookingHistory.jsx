@@ -33,7 +33,7 @@ export default function BookingHistory({ bookingId }) {
   if (!events || events.length === 0) return null;
   return (
     <div className="bg-card rounded-xl border border-border p-4">
-      <h4 className="text-sm font-semibold mb-3 flex items-center gap-2"><History className="w-4 h-4 text-accent" /> History</h4>
+      <h4 className="text-sm font-semibold mb-3 flex items-center gap-2"><History className="w-4 h-4 text-brand" /> History</h4>
       <ol className="space-y-2 text-sm">
         {events.map((e, i) => (
           <li key={i} className="flex gap-3">

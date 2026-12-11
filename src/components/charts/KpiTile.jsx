@@ -1,7 +1,7 @@
 import React from "react";
 import { cn } from "@/lib/utils";
 import { change, changeLabel } from "@/lib/finance";
-import { BAD, GOOD, NEUTRAL, SERIES } from "./theme";
+import { NEUTRAL, SERIES } from "./theme";
 
 // A small trend line in the de-emphasis grey with the latest point in the accent colour.
 function Sparkline({ values, label }) {
@@ -26,27 +26,27 @@ function Sparkline({ values, label }) {
  * One headline figure: a label, the value, how it compares with the period before (colour follows whether up is good),
  * and an optional trend line. `upIsGood` false for costs, refunds and money still owed.
  */
-export default function KpiTile({ label, value, current = undefined, previous = undefined, upIsGood = true, sub = undefined, trend = undefined, accent = false }) {
+export default function KpiTile({ label, value, current = undefined, previous = undefined, upIsGood = true, sub = undefined, trend = undefined, accent = false, className = undefined }) {
   const frac = previous === undefined ? undefined : change(current, previous);
   const showDelta = frac !== undefined;
   const good = frac === null || frac === undefined || Math.abs(frac) < 0.005 ? null : (frac > 0) === upIsGood;
   return (
-    <div className={cn("rounded-2xl border p-4 flex flex-col justify-between gap-3 min-h-[7rem]", accent ? "bg-primary border-primary text-primary-foreground" : "bg-card border-border")}>
+    <div className={cn("min-w-0 rounded-xl p-4 flex flex-col justify-between gap-4 min-h-[7.5rem]", accent ? "bg-accent text-accent-foreground sm:p-5" : "bg-card border border-border", className)}>
       <div className="flex items-start justify-between gap-3">
-        <p className={cn("text-[0.8rem] font-medium", accent ? "text-primary-foreground/75" : "text-muted-foreground")}>{label}</p>
+        <p className={cn("text-[0.82rem] font-medium", accent ? "text-accent-foreground/80" : "text-muted-foreground")}>{label}</p>
         {trend && <span className="hidden sm:block"><Sparkline values={trend} label={`${label}: trend over the period`} /></span>}
       </div>
       <div className="min-w-0">
-        <p className={cn("text-[1.15rem] sm:text-[1.45rem] leading-none font-semibold tracking-tight whitespace-nowrap", accent ? "text-accent" : "text-foreground")}>{value}</p>
+        <p className={cn("figure whitespace-nowrap", accent ? "text-[clamp(1.55rem,1.5vw+1rem,2.3rem)] text-accent-foreground" : "text-[clamp(1.45rem,1.4vw+0.9rem,2rem)] text-foreground")}>{value}</p>
         {showDelta && (
           <p className="text-xs mt-2">
-            <span className="font-semibold whitespace-nowrap" style={{ color: accent ? undefined : good === null ? undefined : good ? GOOD : BAD }}>
+            <span className={cn("font-semibold whitespace-nowrap", good === true && "text-good", good === false && "text-bad")}>
               {frac !== null && Math.abs(frac) >= 0.005 ? (frac > 0 ? "▲ " : "▼ ") : ""}{changeLabel(frac)}
             </span>{" "}
-            <span className={accent ? "text-primary-foreground/70" : "text-muted-foreground"}>vs the period before</span>
+            <span className={accent ? "text-accent-foreground/75" : "text-muted-foreground"}>vs the period before</span>
           </p>
         )}
-        {sub && <p className={cn("text-xs mt-1", accent ? "text-primary-foreground/70" : "text-muted-foreground")}>{sub}</p>}
+        {sub && <p className={cn("text-xs mt-1", accent ? "text-accent-foreground/75" : "text-muted-foreground")}>{sub}</p>}
       </div>
     </div>
   );

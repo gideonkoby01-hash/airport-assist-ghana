@@ -164,7 +164,7 @@ export default function Login() {
             <p className="text-xs text-muted-foreground mt-0.5">Fills in your email or phone number next time. Untick this on a shared computer.</p>
           </div>
         </div>
-        <Button type="submit" className="auth-glow-btn w-full h-12 text-base font-semibold bg-accent text-accent-foreground hover:bg-accent/90" disabled={loading}>
+        <Button type="submit" className="auth-glow-btn w-full h-12 text-base font-semibold" disabled={loading}>
           {loading ? (
             <>
               <Loader2 className="w-4 h-4 mr-2 animate-spin" />

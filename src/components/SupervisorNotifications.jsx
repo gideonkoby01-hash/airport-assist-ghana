@@ -99,7 +99,7 @@ export default function SupervisorNotifications({ userId, onUnreadChange }) {
                     <Link
                       to={`/bookings/${n.booking_id}`}
                       onClick={(e) => { e.stopPropagation(); markRead(n); }}
-                      className="text-xs text-accent hover:underline mt-2 inline-block"
+                      className="text-xs text-brand hover:underline mt-2 inline-block"
                     >
                       View booking {n.booking_reference} →
                     </Link>

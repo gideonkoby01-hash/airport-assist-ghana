@@ -55,7 +55,7 @@ export default function StaffCreate({ onCreated }) {
   return (
     <div className="bg-card rounded-2xl border border-border p-5">
       <h3 className="text-sm font-semibold text-foreground mb-1 flex items-center gap-2">
-        <KeyRound className="w-4 h-4 text-accent" aria-hidden="true" /> Create a staff account
+        <KeyRound className="w-4 h-4 text-brand" aria-hidden="true" /> Create a staff account
       </h3>
       <p className="text-xs text-muted-foreground mb-4">
         You choose the role and get a temporary password to give them. No email is needed. They set their own password the first time they sign in.

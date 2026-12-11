@@ -172,7 +172,7 @@ export default function PorterApp() {
                 const Icon = s.code ? SHIFT_ICON[s.code] : CalendarDays;
                 return (
                   <li key={s.date} className={`flex items-center justify-between rounded-xl border border-border px-4 min-h-14 ${s.weekend ? "bg-muted/50" : "bg-card"}`}>
-                    <span className="font-medium">{s.label}{s.date === today && <span className="ml-2 text-xs text-accent">Today</span>}</span>
+                    <span className="font-medium">{s.label}{s.date === today && <span className="ml-2 text-xs text-brand">Today</span>}</span>
                     <span className={`inline-flex items-center gap-1.5 text-sm font-medium px-3 py-1.5 rounded-full ${SHIFT_STYLE[s.code] || SHIFT_STYLE.O}`}><Icon className="w-4 h-4" aria-hidden="true" />{s.name}</span>
                   </li>
                 );
@@ -233,7 +233,7 @@ export default function PorterApp() {
         <ul className="max-w-lg mx-auto grid grid-cols-5">
           {TABS.map((t) => (
             <li key={t.id}>
-              <button onClick={() => setTab(t.id)} aria-current={tab === t.id ? "page" : undefined} className={`w-full min-h-14 flex flex-col items-center justify-center gap-0.5 text-xs font-medium ${tab === t.id ? "text-accent" : "text-muted-foreground"}`}>
+              <button onClick={() => setTab(t.id)} aria-current={tab === t.id ? "page" : undefined} className={`w-full min-h-14 flex flex-col items-center justify-center gap-0.5 text-xs font-medium ${tab === t.id ? "text-brand" : "text-muted-foreground"}`}>
                 <t.icon className="w-5 h-5" aria-hidden="true" />{t.label}
               </button>
             </li>

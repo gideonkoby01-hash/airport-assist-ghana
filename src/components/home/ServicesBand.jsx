@@ -9,9 +9,9 @@ export default function ServicesBand() {
         <div className="grid lg:grid-cols-2 gap-10 lg:gap-14 items-center">
         <Reveal className="max-w-3xl">
           <span className="block h-[3px] w-10 rounded-full mb-5" style={{ background: "var(--grad-brand)" }} aria-hidden="true" />
-          <p className="eyebrow text-accent">Who we are</p>
+          <p className="eyebrow text-brand">Who we are</p>
           <h2 className="display sora mt-4 text-[clamp(2.1rem,4.6vw,3.6rem)] text-white">
-            A smoother way through <span className="text-accent">Accra International Airport</span>
+            A smoother way through <span className="text-brand">Accra International Airport</span>
           </h2>
           <p className="mt-5 text-[1.08rem] leading-relaxed text-white/80">
             Airport Assist Ghana provides personalised airport concierge and passenger assistance services at Accra International Airport in Accra, Ghana. Our mission is to make

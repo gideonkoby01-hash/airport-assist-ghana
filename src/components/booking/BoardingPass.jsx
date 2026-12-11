@@ -31,7 +31,7 @@ function Field({ label, value, sub = "", step = undefined, onChange = undefined 
       <div className="flex items-center gap-2">
         <dt className="text-xs text-muted-foreground">{label}</dt>
         {onChange && step !== undefined && (
-          <button type="button" onClick={() => onChange(step)} aria-label={`Change ${label.toLowerCase()}`} className="text-primary hover:text-accent">
+          <button type="button" onClick={() => onChange(step)} aria-label={`Change ${label.toLowerCase()}`} className="text-primary hover:text-brand">
             <Pencil className="w-3 h-3" aria-hidden="true" />
           </button>
         )}

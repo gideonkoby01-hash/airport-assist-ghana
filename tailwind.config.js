@@ -12,6 +12,9 @@ module.exports = {
   		},
   		colors: {
   			gold: 'hsl(var(--gold-text))',
+  			brand: 'hsl(var(--brand))',
+  			good: 'hsl(var(--good))',
+  			bad: 'hsl(var(--bad))',
   			background: 'hsl(var(--background))',
   			foreground: 'hsl(var(--foreground))',
   			card: {

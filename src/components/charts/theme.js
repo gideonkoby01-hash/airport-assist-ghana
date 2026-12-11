@@ -1,13 +1,13 @@
 // Chart colours. One fixed order, validated for colour-blind readers, and a colour belongs to the thing it names
 // (a payment method keeps its colour on every chart), never to its rank. Text never wears a series colour.
-export const SERIES = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948"];
-export const NEUTRAL = "#c3c2b7"; // the de-emphasis grey
+export const SERIES = ["#1b7f4f", "#e9a21c", "#2f78c4", "#c0568a", "#7fd08a", "#6e5bc4", "#14909b", "#b4541f"];
+export const NEUTRAL = "#bccbc1"; // the de-emphasis grey, with a hint of green
 
-// A sequential ramp (light to dark blue) for magnitude on a grid.
-export const RAMP = ["#cde2fb", "#9ec5f4", "#6da7ec", "#3987e5", "#256abf", "#184f95", "#104281"];
+// A sequential ramp (light to dark green) for magnitude on a grid.
+export const RAMP = ["#e2f5e5", "#bfe8c6", "#94d8a1", "#62bf7b", "#3a9d5d", "#25794a", "#175a37"];
 
-export const GOOD = "#006300"; // success text
-export const BAD = "#d03b3b"; // critical
+export const GOOD = "#0c6b3a"; // success text
+export const BAD = "#c8372d"; // critical
 
 export const METHOD_COLOURS = { cash: SERIES[0], mobile_money: SERIES[1], card: SERIES[2], corporate_account: SERIES[3], bank_transfer: SERIES[6] };
 export const CHANNEL_COLOURS = { online: SERIES[0], walk_in: SERIES[1] };

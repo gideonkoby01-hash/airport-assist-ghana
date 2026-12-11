@@ -14,7 +14,7 @@ export default function SupervisorLanguages({ languages }) {
         <Languages className="w-4 h-4 text-primary" />
       </div>
       <div className="min-w-0">
-        <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">Languages</p>
+        <p className="text-xs text-muted-foreground font-semibold">Languages</p>
         {list.length ? (
           <div className="flex flex-wrap gap-1.5 mt-1">
             {list.map((lang) => (

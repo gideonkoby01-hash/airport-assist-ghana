@@ -8,13 +8,14 @@ const n = (x) => Number(x) || 0;
 
 function Balance({ label, value, sub = undefined, onClick }) {
   const amount = formatGHS(value);
-  // A very large amount steps down a size so it never runs into the edge of its card.
-  const size = amount.length > 15 ? "text-sm" : amount.length > 12 ? "text-base" : "text-base xl:text-lg";
+  // The figure is set in the display face like every other headline number; a very large amount steps down a size so it never
+  // runs into the edge of its tile.
+  const size = amount.length > 15 ? "text-[1.15rem]" : amount.length > 12 ? "text-[1.4rem]" : "text-[1.65rem]";
   return (
-    <button type="button" onClick={onClick} className="press min-w-0 text-left rounded-xl border border-border bg-card p-3.5 hover:border-accent transition-colors">
-      <span className="block text-xs text-muted-foreground">{label}</span>
-      <span className={`block ${size} font-semibold tabular whitespace-nowrap mt-1 ${n(value) < 0 ? "text-destructive" : "text-foreground"}`}>{amount}</span>
-      {sub && <span className="block text-xs text-muted-foreground mt-0.5">{sub}</span>}
+    <button type="button" onClick={onClick} className="press min-w-0 text-left rounded-xl border border-border bg-card p-4 hover:border-brand/50 transition-colors">
+      <span className="block text-[0.82rem] font-medium text-muted-foreground">{label}</span>
+      <span className={`block figure ${size} whitespace-nowrap mt-3 ${n(value) < 0 ? "text-destructive" : "text-foreground"}`}>{amount}</span>
+      {sub && <span className="block text-xs text-muted-foreground mt-1.5">{sub}</span>}
     </button>
   );
 }

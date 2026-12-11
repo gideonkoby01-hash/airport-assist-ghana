@@ -10,7 +10,7 @@ import { LoadState, Panel, fmtDate, useLoad } from "./shared";
 function Section({ title, items, total, extra = null }) {
   return (
     <div>
-      <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-1.5">{title}</h4>
+      <h4 className="text-xs font-semibold text-muted-foreground mb-1.5">{title}</h4>
       <dl className="text-sm">
         {(items || []).map((i) => (
           <div key={i.code} className="flex justify-between gap-3 py-1.5 border-b border-border/60">

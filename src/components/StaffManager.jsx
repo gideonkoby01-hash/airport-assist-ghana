@@ -131,7 +131,7 @@ export default function StaffManager() {
 
       <div className="bg-card rounded-2xl border border-border p-5">
         <h3 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
-          <ShieldCheck className="w-4 h-4 text-accent" /> User Accounts
+          <ShieldCheck className="w-4 h-4 text-brand" /> User Accounts
         </h3>
         {err && <p role="alert" className="text-sm text-destructive mb-3">{err}</p>}
         {loading ? (
@@ -142,7 +142,7 @@ export default function StaffManager() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-left text-xs uppercase text-muted-foreground border-b border-border">
+                <tr className="text-left text-xs text-muted-foreground border-b border-border">
                   <th className="py-2 pr-4">Email</th>
                   <th className="py-2 pr-4">Name</th>
                   <th className="py-2 pr-4">Role</th>

@@ -28,7 +28,7 @@ export default function About() {
             <span className="eyebrow text-muted-foreground">Accra International Airport</span>
           </div>
           <div className="p-6 sm:p-10 lg:p-14 text-center">
-            <svg viewBox="0 0 24 24" className="w-10 h-10 mx-auto text-accent" fill="currentColor" aria-hidden="true"><path d="M7.2 6C4.9 6 3 7.9 3 10.2V18h7v-7.8H6.4c0-1.1.9-2 2-2V6H7.2zm9 0C13.9 6 12 7.9 12 10.2V18h7v-7.8h-3.6c0-1.1.9-2 2-2V6h-1.2z" /></svg>
+            <svg viewBox="0 0 24 24" className="w-10 h-10 mx-auto text-brand" fill="currentColor" aria-hidden="true"><path d="M7.2 6C4.9 6 3 7.9 3 10.2V18h7v-7.8H6.4c0-1.1.9-2 2-2V6H7.2zm9 0C13.9 6 12 7.9 12 10.2V18h7v-7.8h-3.6c0-1.1.9-2 2-2V6h-1.2z" /></svg>
             <blockquote className="serif mt-4 mx-auto max-w-3xl text-[clamp(1.5rem,3vw,2.3rem)] leading-snug text-foreground font-semibold">
               To take the stress out of airport navigation with courteous, personalised and efficient help, so you travel in comfort and with confidence.
             </blockquote>

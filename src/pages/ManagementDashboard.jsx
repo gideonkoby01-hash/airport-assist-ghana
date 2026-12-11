@@ -164,7 +164,7 @@ function ManagementInner() {
               onClick={() => setTab("notifications")}
               className="w-full flex items-center justify-between bg-accent/10 border border-accent/30 rounded-2xl px-5 py-4 text-left hover:bg-accent/15 transition-colors">
               <div className="flex items-center gap-3">
-                <Bell className="w-5 h-5 text-accent" />
+                <Bell className="w-5 h-5 text-brand" />
                 <div>
                   <p className="text-sm font-semibold text-foreground">
                     {unreadCount} new booking notification{unreadCount !== 1 ? "s" : ""}
