@@ -4,6 +4,8 @@
 // of their session.
 
 const SESSION_HOURS = 12;
+/** How long a session lasts when the porter chose to stay signed in on their own phone. */
+export const STAY_SIGNED_IN_HOURS = 30 * 24;
 
 const b64url = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const unb64url = (text: string): Uint8Array<ArrayBuffer> => {
@@ -23,8 +25,8 @@ async function signingKey(keyB64: string): Promise<CryptoKey> {
 
 export interface PorterSession { p: string; tv: number; iat: number; exp: number }
 
-export async function signSession(porterId: string, tokenVersion: number, keyB64: string, nowMs = Date.now()): Promise<{ token: string; expires_at: string }> {
-  const payload: PorterSession = { p: porterId, tv: tokenVersion, iat: Math.floor(nowMs / 1000), exp: Math.floor(nowMs / 1000) + SESSION_HOURS * 3600 };
+export async function signSession(porterId: string, tokenVersion: number, keyB64: string, nowMs = Date.now(), hours = SESSION_HOURS): Promise<{ token: string; expires_at: string }> {
+  const payload: PorterSession = { p: porterId, tv: tokenVersion, iat: Math.floor(nowMs / 1000), exp: Math.floor(nowMs / 1000) + hours * 3600 };
   const body = b64url(new TextEncoder().encode(JSON.stringify(payload)));
   const sig = new Uint8Array(await crypto.subtle.sign('HMAC', await signingKey(keyB64), new TextEncoder().encode(`v1.${body}`)));
   return { token: `v1.${body}.${b64url(sig)}`, expires_at: new Date(payload.exp * 1000).toISOString() };
