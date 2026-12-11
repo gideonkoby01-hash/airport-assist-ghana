@@ -117,7 +117,31 @@ export async function smsBookingPassenger(
 ): Promise<SmsResult> {
   const settings = await loadSettings(admin);
   if (!settings.bool('sms_enabled')) return { status: 'skipped', sent: false, reason: 'sms_off' };
+  // A customer may have given only an email address: then there is nobody to text, and nothing to log.
+  if (!String(booking.contact ?? '').trim()) return { status: 'skipped', sent: false, reason: 'no_phone' };
   return await sendSms(admin, { eventKey: opts.eventKey, to: booking.contact, text: opts.build(settings.str('company_name') || 'Airport Assist Ghana'), relatedEntityId: booking.id });
+}
+
+/**
+ * Texts a porter on the phone number in the porter register (only a text: porters are not emailed). Porters on older bookings may be
+ * recorded by name only, so a name that matches exactly one active porter is used when there is no porter id.
+ */
+export async function smsPorter(
+  admin: SupabaseClient, entry: { porter_id?: string; porter_name?: string },
+  opts: { eventKey: string; relatedEntityId?: string; build: (company: string) => string },
+): Promise<SmsResult> {
+  const settings = await loadSettings(admin);
+  if (!settings.bool('sms_enabled')) return { status: 'skipped', sent: false, reason: 'sms_off' };
+  let phone: string | null = null;
+  if (entry.porter_id) {
+    const { data } = await admin.from('porters').select('phone_number').eq('id', entry.porter_id).maybeSingle();
+    phone = data?.phone_number ?? null;
+  } else if (entry.porter_name) {
+    const { data } = await admin.from('porters').select('phone_number,full_name').eq('active', true).ilike('full_name', String(entry.porter_name).trim());
+    if (data?.length === 1) phone = data[0].phone_number;
+  }
+  if (!phone) return { status: 'skipped', sent: false, reason: 'no_phone' };
+  return await sendSms(admin, { eventKey: opts.eventKey, to: phone, text: opts.build(settings.str('company_name') || 'Airport Assist Ghana'), relatedEntityId: opts.relatedEntityId });
 }
 
 // ---- The texts. Plain letters only (no accents or symbols), so each stays one standard SMS where it can. ----
@@ -152,4 +176,21 @@ const STATUS_TEXT: Record<string, (ref: string, company: string) => string> = {
 export function smsStatus(status: string, b: Record<string, any>, company: string): string | null {
   const make = STATUS_TEXT[status];
   return make ? make(clean(b.reference), company) : null;
+}
+
+const ghs = (n: unknown) => `GHS ${(Number(n) || 0).toFixed(2)}`;
+const METHODS: Record<string, string> = { cash: 'cash', mobile_money: 'mobile money', card: 'card', corporate_account: 'corporate account' };
+
+/** The text receipt for a payment: how much, how it was paid, and what is still owed. */
+export function smsPaymentReceipt(b: Record<string, any>, company: string, amount: number, method: string): string {
+  const left = Number(b.outstanding_balance) || 0;
+  const how = METHODS[method] ? ` by ${METHODS[method]}` : '';
+  return `${company}: receipt for booking ${clean(b.reference)}. ${ghs(amount)} received${how}. ${left > 0 ? `Balance still due: ${ghs(left)}.` : 'Paid in full. Thank you.'}`;
+}
+
+/** What a porter is told the moment a job is done: it is complete, and what it earned them. */
+export function smsPorterJobDone(b: Record<string, any>, company: string, entry: Record<string, any>): string {
+  const n = Number(entry.passengers_handled) || 0;
+  const pay = Number(entry.commission) || 0;
+  return `${company}: job ${clean(b.reference)} is done.${n ? ` You handled ${n} passenger${n === 1 ? '' : 's'}.` : ''}${pay > 0 ? ` You earned ${ghs(pay)}.` : ''} Thank you.`;
 }

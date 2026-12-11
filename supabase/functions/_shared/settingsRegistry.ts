@@ -39,7 +39,7 @@ export interface SecretDef {
 
 export const GROUPS: Record<SettingDef['group'], { title: string; blurb: string }> = {
   email: { title: 'Email', blurb: 'How the system sends its emails (booking confirmations, alerts, staff invitations): through Resend, or through any SMTP mail server.' },
-  sms: { title: 'Text messages', blurb: 'Text passengers about their booking through Hubtel: that it was received, who their supervisor is, and when the service starts or finishes. The text goes to the phone number given on the booking. Emails carry on as normal.' },
+  sms: { title: 'Text messages', blurb: 'Text messages through Hubtel. Passengers are texted at the phone number on their booking: that it was confirmed, who their supervisor is, when the service starts or finishes, and their payment receipt. Porters are texted the moment a job is done. Emails carry on as normal.' },
   business: { title: 'Business details', blurb: 'Shown on the public website: the footer, the contact section and the privacy notice.' },
   bookings: { title: 'Bookings', blurb: 'Rules applied when a passenger books online. Walk-in sales at the desk are not held to these.' },
   operations: { title: 'Operations', blurb: 'Shifts, escalation and porter commission.' },
@@ -63,7 +63,7 @@ export const SETTINGS: SettingDef[] = [
   { key: 'smtp_username', group: 'email', label: 'SMTP username', type: 'text', default: '', optional: true, maxLength: 200, showWhen: { key: 'email_provider', value: 'smtp' },
     help: 'Often your email address. Leave empty only for a server that needs no sign-in.' },
 
-  { key: 'sms_enabled', group: 'sms', label: 'Text passengers about their booking', type: 'boolean', default: 'false', public: true,
+  { key: 'sms_enabled', group: 'sms', label: 'Send text messages', type: 'boolean', default: 'false', public: true,
     help: 'Switch on only after the Hubtel keys and the sender name are saved and a test text has reached your phone. Each text costs Hubtel credit.' },
   { key: 'sms_sender_id', group: 'sms', label: 'Sender name', type: 'text', default: '', maxLength: 11, optional: true,
     help: 'What passengers see as the sender: up to 11 letters or numbers, no spaces (for example AirportAsst). Hubtel must approve it for your account first; ask Hubtel support if texts are refused.' },

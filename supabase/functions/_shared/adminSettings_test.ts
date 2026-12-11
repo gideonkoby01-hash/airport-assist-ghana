@@ -123,24 +123,37 @@ Deno.test('the overview describes every setting and key, and never contains a ke
   for (const leaked of ['re_live_abcdef123456', 'whsec_from_environment_9999', 'ciphertext', key]) assertEquals(text.includes(leaked), false, leaked);
 });
 
-Deno.test('the public website switch: only the super admin may change it, and it is public and on by default', async () => {
+Deno.test('only the super admin may change settings; anyone else is refused and nothing is saved', async () => {
   clearConfigCache();
   const a = fakeAdmin();
-  const refused = await saveSettings(a as never, 'admin-2', { public_site_enabled: 'false' }, { superAdmin: false });
-  assertEquals(refused.ok, false);
-  assertEquals((refused as { error: string }).error, 'Only the super admin can change the public website switch.');
+  const message = 'Only the super admin can change settings.';
+  const refused = await saveSettings(a as never, 'admin-2', { public_site_enabled: 'true' }, { superAdmin: false });
+  assertEquals([refused.ok, (refused as { error: string }).error], [false, message]);
+  // an ordinary setting is refused too, and a mixed save is all or none
+  const ordinary = await saveSettings(a as never, 'admin-2', { min_lead_hours: '3' }, { superAdmin: false });
+  assertEquals([ordinary.ok, (ordinary as { error: string }).error], [false, message]);
+  assertEquals((await saveSettings(a as never, 'admin-2', { min_lead_hours: '5', public_site_enabled: 'true' }, { superAdmin: false })).ok, false);
   assertEquals(a.t.app_settings.length, 0, 'nothing was saved');
-  // other settings are not affected by who asks, and one refused setting stops the whole save (all or none)
-  assertEquals((await saveSettings(a as never, 'admin-2', { min_lead_hours: '3' }, { superAdmin: false })).ok, true);
-  const mixed = await saveSettings(a as never, 'admin-2', { min_lead_hours: '5', public_site_enabled: 'false' }, { superAdmin: false });
-  assertEquals(mixed.ok, false);
-  assertEquals(a.t.app_settings.find((r) => r.key === 'min_lead_hours')?.value, '3');
   // the super admin (or anyone while none is set) can
-  const ok = await saveSettings(a as never, 'owner', { public_site_enabled: 'false' }, { superAdmin: true });
+  const ok = await saveSettings(a as never, 'owner', { public_site_enabled: 'true', min_lead_hours: '3' }, { superAdmin: true });
   assertEquals(ok.ok, true);
   const row = a.t.app_settings.find((r) => r.key === 'public_site_enabled');
-  assertEquals([row?.value, row?.is_public], ['false', true]);
+  assertEquals([row?.value, row?.is_public], ['true', true]);
   assertEquals((await saveSettings(a as never, 'owner', { public_site_enabled: 'maybe' })).ok, false, 'a switch is on or off');
+});
+
+Deno.test('saved keys can be added or removed only by the super admin', async () => {
+  clearConfigCache();
+  const a = fakeAdmin();
+  const refusedSave = await saveSecret(a as never, actor, 'RESEND_API_KEY', 're_abcdefghijklmnop', key, { superAdmin: false });
+  assertEquals([refusedSave.ok, (refusedSave as { error: string }).error], [false, 'Only the super admin can change settings.']);
+  assertEquals(a.t.app_secrets.length, 0, 'nothing was stored');
+  assertEquals((await saveSecret(a as never, actor, 'RESEND_API_KEY', 're_abcdefghijklmnop', key, { superAdmin: true })).ok, true);
+  const refusedClear = await clearSecret(a as never, actor, 'RESEND_API_KEY', { superAdmin: false });
+  assertEquals(refusedClear.ok, false);
+  assertEquals(a.t.app_secrets.length, 1, 'the key is still there');
+  assertEquals((await clearSecret(a as never, actor, 'RESEND_API_KEY', { superAdmin: true })).ok, true);
+  assertEquals(a.t.app_secrets.length, 0);
 });
 
 Deno.test('going back to the default for the public website switch is also for the super admin only', async () => {
