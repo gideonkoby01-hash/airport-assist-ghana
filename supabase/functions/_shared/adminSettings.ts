@@ -16,7 +16,7 @@ export const OTHER_KEYS = [
   { name: 'Website address (APP_URL) and allowed sites (ALLOWED_ORIGINS)', where: '`supabase secrets set APP_URL=...`', note: 'Controls which website may call the functions. A wrong value would lock everyone out of this page too, so it is not editable here.' },
 ];
 
-export const SUPER_ADMIN_ONLY_MESSAGE = 'Only the super admin can change the public website switch.';
+export const SUPER_ADMIN_ONLY_MESSAGE = 'Only the super admin can change settings.';
 
 /** Is there a super admin, and is this person it? (Before the super admin update is applied there is none, so any admin may.) */
 export async function superAdminState(admin: SupabaseClient, actorId: string): Promise<{ set: boolean; you: boolean }> {
@@ -75,6 +75,8 @@ export type Outcome = { ok: true } | { ok: false; error: string };
 export async function saveSettings(
   admin: SupabaseClient, actorId: string, changes: Record<string, unknown>, opts: { superAdmin: boolean } = { superAdmin: true },
 ): Promise<Outcome & { saved?: string[] }> {
+  // Every setting is the super admin's to change (until one is set, any admin can). Other admins can only look.
+  if (!opts.superAdmin) return { ok: false, error: SUPER_ADMIN_ONLY_MESSAGE };
   const entries = Object.entries(changes);
   if (entries.length === 0) return { ok: false, error: 'Nothing to save.' };
 
@@ -82,7 +84,6 @@ export async function saveSettings(
   for (const [key, raw] of entries) {
     const def = SETTING_BY_KEY.get(key);
     if (!def) return { ok: false, error: `Unknown setting: ${key}` };
-    if (def.superAdminOnly && !opts.superAdmin) return { ok: false, error: SUPER_ADMIN_ONLY_MESSAGE };
     const checked = validateSetting(def, raw);
     if (!checked.ok) return checked;
     clean[key] = checked.value;
@@ -106,9 +107,9 @@ export async function saveSettings(
 
 // Goes back to the environment value or the built-in default.
 export async function resetSetting(admin: SupabaseClient, key: string, opts: { superAdmin: boolean } = { superAdmin: true }): Promise<Outcome> {
+  if (!opts.superAdmin) return { ok: false, error: SUPER_ADMIN_ONLY_MESSAGE };
   const def = SETTING_BY_KEY.get(key);
   if (!def) return { ok: false, error: `Unknown setting: ${key}` };
-  if (def.superAdminOnly && !opts.superAdmin) return { ok: false, error: SUPER_ADMIN_ONLY_MESSAGE };
   const { error } = await admin.from('app_settings').delete().eq('key', key);
   if (error) throw error;
   clearConfigCache();
@@ -121,7 +122,8 @@ async function logSecretEvent(admin: SupabaseClient, actorId: string, actorRole:
 }
 
 // Encrypts and saves an API key. The audit entry names the key and its last four characters, never the key.
-export async function saveSecret(admin: SupabaseClient, actor: { id: string; role: string }, name: string, raw: unknown, keyB64: string | undefined): Promise<Outcome> {
+export async function saveSecret(admin: SupabaseClient, actor: { id: string; role: string }, name: string, raw: unknown, keyB64: string | undefined, opts: { superAdmin: boolean } = { superAdmin: true }): Promise<Outcome> {
+  if (!opts.superAdmin) return { ok: false, error: SUPER_ADMIN_ONLY_MESSAGE };
   const def = SECRET_BY_NAME.get(name);
   if (!def) return { ok: false, error: `Unknown key: ${name}` };
   const problem = encryptionKeyProblem(keyB64);
@@ -139,7 +141,8 @@ export async function saveSecret(admin: SupabaseClient, actor: { id: string; rol
   return { ok: true };
 }
 
-export async function clearSecret(admin: SupabaseClient, actor: { id: string; role: string }, name: string): Promise<Outcome> {
+export async function clearSecret(admin: SupabaseClient, actor: { id: string; role: string }, name: string, opts: { superAdmin: boolean } = { superAdmin: true }): Promise<Outcome> {
+  if (!opts.superAdmin) return { ok: false, error: SUPER_ADMIN_ONLY_MESSAGE };
   if (!SECRET_BY_NAME.has(name)) return { ok: false, error: `Unknown key: ${name}` };
   const { error } = await admin.from('app_secrets').delete().eq('name', name);
   if (error) throw error;

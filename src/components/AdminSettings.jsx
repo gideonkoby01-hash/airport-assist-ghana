@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { CheckCircle2, Copy, CreditCard, Globe, KeyRound, Loader2, Mail, MessageSquareText, Settings2, ShieldAlert } from "lucide-react";
+import { CheckCircle2, Copy, CreditCard, Globe, KeyRound, Loader2, Lock, Mail, MessageSquareText, Settings2, ShieldAlert } from "lucide-react";
 import { api } from "@/api/db";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -342,8 +342,17 @@ export default function AdminSettings() {
   const order = ["email", "sms", "business", "bookings", "payments", "operations", "privacy"];
   const paystackKeySet = secrets.some((x) => x.name === "PAYSTACK_SECRET_KEY" && x.configured);
 
+  // Only the super admin can change settings (until one is set, any admin can). Everyone else can look: the whole page is switched off.
+  const readOnly = Boolean(overview.super_admin?.set) && !overview.super_admin?.you;
+
   return (
-    <div className="space-y-5 max-w-3xl">
+    <fieldset disabled={readOnly} className="m-0 min-w-0 max-w-3xl space-y-5 border-0 p-0">
+      {readOnly && (
+        <div className="p-4 rounded-xl bg-secondary border border-border text-sm" role="note">
+          <p className="font-semibold flex items-center gap-2"><Lock className="w-4 h-4" aria-hidden="true" /> View only</p>
+          <p className="mt-1 text-muted-foreground">Only the super admin can change settings, saved keys and switches. You can look at everything here, but not change it.</p>
+        </div>
+      )}
       {error && <div className="p-3 rounded-lg bg-destructive/10 text-destructive text-sm" role="alert">{error}</div>}
 
       {!system.encryption_ready && (
@@ -545,6 +554,6 @@ export default function AdminSettings() {
           ))}
         </ul>
       </Card>
-    </div>
+    </fieldset>
   );
 }

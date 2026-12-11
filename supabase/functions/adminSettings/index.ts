@@ -16,7 +16,7 @@ serve('adminSettings', async (req) => {
   const user = await requireCaller(req, admin, ['admin']);
   const body = await readBody(req) as Record<string, any>;
   const env = (name: string) => Deno.env.get(name);
-  // Some settings (the public website switch) can be changed only by the super admin, once one has been set.
+  // Settings, saved keys and switches can be changed only by the super admin, once one has been set. Other admins can look but not change.
   const sa = await superAdminState(admin, user.id);
   const canChangeSuperOnly = { superAdmin: !sa.set || sa.you };
 
@@ -37,14 +37,14 @@ serve('adminSettings', async (req) => {
     }
 
     case 'save_secret': {
-      const result = await saveSecret(admin, user, String(body.name || ''), body.value, env('SETTINGS_ENCRYPTION_KEY'));
-      if (!result.ok) throw new HttpError(400, result.error);
+      const result = await saveSecret(admin, user, String(body.name || ''), body.value, env('SETTINGS_ENCRYPTION_KEY'), canChangeSuperOnly);
+      if (!result.ok) throw new HttpError(result.error.startsWith('Only the super admin') ? 403 : 400, result.error);
       return json({ ok: true, overview: await buildOverview(admin, env, user.id) });
     }
 
     case 'clear_secret': {
-      const result = await clearSecret(admin, user, String(body.name || ''));
-      if (!result.ok) throw new HttpError(400, result.error);
+      const result = await clearSecret(admin, user, String(body.name || ''), canChangeSuperOnly);
+      if (!result.ok) throw new HttpError(result.error.startsWith('Only the super admin') ? 403 : 400, result.error);
       return json({ ok: true, overview: await buildOverview(admin, env, user.id) });
     }
 
