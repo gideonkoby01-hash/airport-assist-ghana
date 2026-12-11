@@ -575,7 +575,7 @@ export default function AdminSettings() {
                       <li>Ask Hubtel to approve your <span className="font-medium text-foreground">sender name</span> (up to 11 letters or numbers), then type it in above and save.</li>
                       <li>Type your own phone number here and press "Send test text". When it arrives, switch on "Send text messages" and save.</li>
                     </ol>
-                    <p>Passengers are texted at the phone number they gave on the booking (when they gave one): when the booking is confirmed, when a supervisor is assigned (with their name and number), when the service starts, finishes, is cancelled or missed, and a receipt whenever a payment is recorded. A desk sale of Porter Service Only is confirmed by text only; any other desk sale gets an emailed invoice (when an email address was entered) and a texted receipt. Each porter is texted the moment their job is done. Nobody else is texted.</p>
+                    <p>Passengers are texted at the phone number they gave on the booking (when they gave one): when the booking is confirmed, when a supervisor is assigned (with their name and number), when the service starts, finishes, is cancelled or missed, and a receipt whenever a payment is recorded. A desk sale of Porter Service Only is confirmed by text only; any other desk sale gets an emailed invoice (when an email address was entered) and a texted receipt. Each porter is texted what they earned the moment a sale is recorded or their job is done; the &quot;Text porters their commission&quot; switch turns this on or off. Nobody else is texted.</p>
                   </div>
                 </div>
               )}

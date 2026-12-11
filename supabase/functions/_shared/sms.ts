@@ -144,7 +144,7 @@ export async function smsBookingPassenger(
 }
 
 /**
- * Texts a porter on the phone number in the porter register (only a text: porters are not emailed). Porters on older bookings may be
+ * Texts a porter on the phone number in the porter register (only a text: porters are not emailed), unless the admin has switched porter texts off. Porters on older bookings may be
  * recorded by name only, so a name that matches exactly one active porter is used when there is no porter id.
  */
 export async function smsPorter(
@@ -153,6 +153,8 @@ export async function smsPorter(
 ): Promise<SmsResult> {
   const settings = await loadSettings(admin);
   if (!settings.bool('sms_enabled')) return { status: 'skipped', sent: false, reason: 'sms_off' };
+  // Admin > Settings > Text messages > "Text porters their commission" switches every porter text on or off.
+  if (!settings.bool('sms_porter_commission')) return { status: 'skipped', sent: false, reason: 'porter_sms_off' };
   let phone: string | null = null;
   if (entry.porter_id) {
     const { data } = await admin.from('porters').select('phone_number').eq('id', entry.porter_id).maybeSingle();

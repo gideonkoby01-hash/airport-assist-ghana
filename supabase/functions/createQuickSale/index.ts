@@ -5,6 +5,7 @@ import { HttpError, json, readBody, serve } from '../_shared/http.ts';
 import { isPorterService } from '../_shared/porters.ts';
 import { makeReference } from '../_shared/reference.ts';
 import { sendSaleReceipts } from '../_shared/saleReceipts.ts';
+import { smsPorter, smsPorterJobDone } from '../_shared/sms.ts';
 import { isPhone } from '../_shared/validation.ts';
 
 const METHODS = ['cash', 'mobile_money', 'card', 'corporate_account'];
@@ -100,6 +101,15 @@ serve('createQuickSale', async (req) => {
         console.error('createQuickSale: receipts failed:', e instanceof Error ? e.message : e);
         return null;
       });
+      // Each porter on the sale is texted what they earned (unless the admin has switched porter texts off in Settings).
+      for (const entry of Array.isArray(booking?.porters) ? booking.porters : []) {
+        const who = String(entry.porter_id || entry.porter_name || '').toLowerCase();
+        if (!who) continue;
+        await smsPorter(admin, entry, {
+          eventKey: `sms_porter_done:${booking.id}:${who}`, relatedEntityId: booking.id,
+          build: (company) => smsPorterJobDone(booking, company, entry),
+        }).catch((e) => console.error('createQuickSale: porter text failed:', e instanceof Error ? e.message : e));
+      }
       return json({ ok: true, booking, receipts });
     }
     if (error.code === '23505') {
