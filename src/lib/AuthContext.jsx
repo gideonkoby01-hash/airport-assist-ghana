@@ -1,8 +1,9 @@
-import React, { createContext, useState, useContext, useEffect, useCallback } from 'react';
+import React, { createContext, useState, useContext, useEffect, useCallback, useRef } from 'react';
 import { supabase } from '@/api/supabaseClient';
 import { api } from '@/api/db';
 import { legacyPermissions } from '@/lib/permissions';
 import { browserVisitHasEnded, clearBrowserVisitFlags } from '@/lib/staySignedIn';
+import { sameUser, shouldRecheckAuth } from '@/lib/authEvents';
 
 const AuthContext = createContext(undefined);
 
@@ -43,7 +44,15 @@ async function hasVerifiedFactor() {
 }
 
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
+  const [user, setUserState] = useState(null);
+  // The signed-in person, kept where the sign-in listener can read it without being re-created.
+  const userRef = useRef(null);
+  const setUser = useCallback((next) => {
+    const value = typeof next === 'function' ? next(userRef.current) : next;
+    if (sameUser(userRef.current, value)) return; // nothing changed: do not redraw the screen
+    userRef.current = value;
+    setUserState(value);
+  }, []);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isLoadingAuth, setIsLoadingAuth] = useState(true);
   const [authError, setAuthError] = useState(null);
@@ -54,7 +63,8 @@ export const AuthProvider = ({ children }) => {
   const [accountDisabled, setAccountDisabled] = useState(false);
 
   const checkUserAuth = useCallback(async () => {
-    setIsLoadingAuth(true);
+    // Only a first look-up (or one while signed out) blanks the screen. Looking again while someone is already signed in happens quietly.
+    if (!userRef.current) setIsLoadingAuth(true);
     try {
       const { data } = await supabase.auth.getSession();
       const authUser = data.session?.user;
@@ -104,9 +114,10 @@ export const AuthProvider = ({ children }) => {
       }
       checkUserAuth();
     })();
-    const { data: sub } = supabase.auth.onAuthStateChange((event) => {
-      // Token refreshes keep the same user; only re-check when the identity or assurance can change.
-      if (event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'USER_UPDATED' || event === 'MFA_CHALLENGE_VERIFIED') {
+    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
+      // Token refreshes keep the same user, and so does coming back to a browser tab (SIGNED_IN again for the same person);
+      // only re-check when the identity or assurance can change.
+      if (shouldRecheckAuth(event, session?.user?.id, userRef.current?.id)) {
         // Deferred: supabase-js warns against calling its own APIs inside this callback.
         setTimeout(checkUserAuth, 0);
       }
