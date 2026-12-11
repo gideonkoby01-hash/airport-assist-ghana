@@ -4,6 +4,7 @@ import { round2 } from '../_shared/bookingAccess.ts';
 import { HttpError, json, readBody, serve } from '../_shared/http.ts';
 import { isPorterService } from '../_shared/porters.ts';
 import { makeReference } from '../_shared/reference.ts';
+import { sendSaleReceipts } from '../_shared/saleReceipts.ts';
 import { isPhone } from '../_shared/validation.ts';
 
 const METHODS = ['cash', 'mobile_money', 'card', 'corporate_account'];
@@ -33,6 +34,8 @@ serve('createQuickSale', async (req) => {
   const phone = String(body.phone || '').trim();
   if (!METHODS.includes(method)) throw new HttpError(400, MESSAGES.invalid_method);
   if (phone && !isPhone(phone)) throw new HttpError(400, 'Enter a valid phone number, or leave it empty.');
+  const email = String(body.email || '').trim().slice(0, 120);
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new HttpError(400, 'Enter a valid email address, or leave it empty.');
   const override = body.override_amount === undefined || body.override_amount === null || body.override_amount === '' ? null : round2(body.override_amount);
   if (override !== null && !(override > 0)) throw new HttpError(400, MESSAGES.invalid_amount);
 
@@ -86,7 +89,18 @@ serve('createQuickSale', async (req) => {
       p_flight_time: String(body.flight_time || '').trim(), p_porter_id: porterId, p_more_porters: morePorters, p_porters_waived: waived,
     });
     if (!error) {
-      return json({ ok: true, booking: data });
+      // The receipt: Porter Service Only is texted; every other service gets an invoice by email (if an address was typed) and a text.
+      // Nothing here can fail the sale, which is already saved.
+      let booking = data;
+      if (email && data?.id) {
+        const saved = await admin.from('bookings').update({ contact_email: email }).eq('id', data.id).select('*').maybeSingle();
+        if (saved.data) booking = saved.data;
+      }
+      const receipts = await sendSaleReceipts(admin, booking, { method, email }).catch((e) => {
+        console.error('createQuickSale: receipts failed:', e instanceof Error ? e.message : e);
+        return null;
+      });
+      return json({ ok: true, booking, receipts });
     }
     if (error.code === '23505') {
       if (error.message?.includes('bookings_idempotency_idx')) {
