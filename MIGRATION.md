@@ -121,7 +121,7 @@ What to know:
 - Each text costs Hubtel credit. If credit runs out the text fails (the booking is never affected) and the reason is kept in the `sms_deliveries` table.
 - The same event is never texted twice. The phone number and the text are erased from the log once Hubtel accepts the message.
 - The database change is `supabase/migrations/20261205000001_sms_deliveries.sql`.
-- **Not yet verified against the live service.** The sender follows Hubtel's documented SMS API (`https://smsc.hubtel.com/v1/messages/send`, Basic auth with the client ID and secret), but it could not be tried here without a Hubtel account. The test text is the check: if it fails, the message on the page says why (wrong keys, no credit, sender name not approved), and the send code is in `supabase/functions/_shared/sms.ts`.
+- **Not yet verified against the live service.** The sender follows Hubtel's documented SMS API (`POST https://sms.hubtel.com/v1/messages/send` with `From`, `To` and `Content`, Basic auth with the client ID and secret; a message's result is read back with `GET /v1/messages/{messageId}` from the **Check status** box in Admin > Settings > Text messages), but it could not be tried here without a Hubtel account. The test text is the check: if it fails, the message on the page says why (wrong keys, no credit, sender name not approved), and the send code is in `supabase/functions/_shared/sms.ts`.
 
 ## 3. Deploy the Edge Functions
 
