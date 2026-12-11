@@ -70,6 +70,8 @@ export const SETTINGS: SettingDef[] = [
 
   { key: 'public_site_enabled', group: 'business', label: 'Public website', type: 'boolean', default: 'false', public: true, superAdminOnly: true,
     help: 'When this is off, the public pages (home, booking, payment and privacy) are closed and visitors are taken to the staff sign-in. Staff dashboards are not affected. Only the super admin can change it.' },
+  { key: 'theme_color', group: 'business', label: 'Theme colour', type: 'text', default: 'green', maxLength: 7, public: true, superAdminOnly: true,
+    help: 'The colour of the staff dashboards, the porter page and the sign-in card: a ready-made colour or a custom one. It applies to everyone straight away. The public website keeps its own look.' },
   { key: 'company_name', group: 'business', label: 'Business name', type: 'text', default: 'Airport Assist Ghana', maxLength: 80, public: true, help: 'Used in the footer and the privacy notice.' },
   { key: 'contact_email', group: 'business', label: 'Contact email', type: 'email', default: 'moehamedi@gmail.com', maxLength: 120, public: true, help: 'The public contact address, and where privacy requests are sent.' },
   { key: 'contact_phone', group: 'business', label: 'Contact phone numbers', type: 'text', default: '+233 537 755 063 / +233 246 222 777', maxLength: 120, public: true, help: 'Separate several numbers with a slash.' },
@@ -113,6 +115,9 @@ export const SECRETS: SecretDef[] = [
     help: 'Lets the system start payments and check that they were paid. It also proves that payment reports really come from Paystack. Stored encrypted.' },
 ];
 
+// The ready-made theme colours (src/lib/themeColour.js draws them; a test keeps the two lists the same). A custom colour is "#rrggbb".
+export const THEME_PRESET_KEYS = ['green', 'teal', 'blue', 'gold', 'plum', 'crimson'];
+
 export const SETTING_BY_KEY = new Map(SETTINGS.map((s) => [s.key, s]));
 export const SECRET_BY_NAME = new Map(SECRETS.map((s) => [s.name, s]));
 
@@ -154,6 +159,7 @@ export function validateSetting(def: SettingDef, raw: unknown): Checked {
   if (def.maxLength && text.length > def.maxLength) return fail(`keep it under ${def.maxLength} characters.`);
   if (text === '' && !def.optional) return fail('cannot be empty.');
   if (def.key === 'sms_sender_id' && text !== '' && !/^[A-Za-z0-9]{1,11}$/.test(text)) return fail('use up to 11 letters or numbers, with no spaces or symbols.');
+  if (def.key === 'theme_color' && !THEME_PRESET_KEYS.includes(text) && !/^#[0-9a-fA-F]{6}$/.test(text)) return fail('choose one of the ready-made colours, or a custom colour like #1b7f4f.');
   if (def.key === 'email_from' && text !== '' && !/^[^<>@\s][^<>@]*<[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+>$|^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(text)) {
     return fail('use an address like noreply@yourdomain.com or Name <noreply@yourdomain.com>.');
   }

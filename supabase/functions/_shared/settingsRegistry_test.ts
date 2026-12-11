@@ -1,7 +1,7 @@
 // Run: deno test supabase/functions/_shared/settingsRegistry_test.ts
 import { assertEquals } from 'jsr:@std/assert@1';
 import { PUBLIC_DEFAULTS } from '../../../src/lib/publicSettings.js';
-import { SECRETS, SETTINGS, SETTING_BY_KEY, resolveSettings, validateSecret, validateSetting, validateTogether } from './settingsRegistry.ts';
+import { SECRETS, SETTINGS, THEME_PRESET_KEYS, SETTING_BY_KEY, resolveSettings, validateSecret, validateSetting, validateTogether } from './settingsRegistry.ts';
 
 const def = (k: string) => SETTING_BY_KEY.get(k)!;
 const check = (k: string, v: unknown) => validateSetting(def(k), v);
@@ -127,4 +127,13 @@ Deno.test('keys and fields are shown only for the provider they belong to', () =
   const smtp = SECRETS.find((s) => s.name === 'SMTP_PASSWORD')!;
   assertEquals([resend.showWhen?.value, smtp.showWhen?.value], ['resend', 'smtp']);
   for (const k of ['smtp_host', 'smtp_port', 'smtp_security', 'smtp_username']) assertEquals(def(k).showWhen, { key: 'email_provider', value: 'smtp' });
+});
+
+Deno.test('theme colour: a ready-made colour or #rrggbb, nothing else', () => {
+  const def = SETTING_BY_KEY.get('theme_color')!;
+  assertEquals(def.default, 'green');
+  assertEquals(def.public, true);
+  for (const k of THEME_PRESET_KEYS) assertEquals(validateSetting(def, k), { ok: true, value: k });
+  assertEquals(validateSetting(def, '#1B7F4F'), { ok: true, value: '#1B7F4F' });
+  for (const bad of ['', 'pink', '#fff', '#12345g', '1b7f4f', 'green;}body{display:none', '#1b7f4f00']) assertEquals(validateSetting(def, bad).ok, false, bad);
 });

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { CheckCircle2, Copy, CreditCard, Globe, KeyRound, Loader2, Lock, Mail, MessageSquareText, Settings2, ShieldAlert } from "lucide-react";
+import { Check, CheckCircle2, Copy, CreditCard, Globe, KeyRound, Loader2, Lock, Mail, MessageSquareText, Palette, Settings2, ShieldAlert } from "lucide-react";
 import { api } from "@/api/db";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,6 +11,7 @@ import ConfirmAction from "@/components/ConfirmAction";
 import { notifyError } from "@/lib/notify";
 import { useSettings } from "@/lib/SettingsContext";
 import { SMTP_PRESETS, smtpHints } from "@/lib/smtpHelp";
+import { DEFAULT_THEME, THEME_PRESETS, adoptThemeColour, applyThemeColour, hexToHsl, isThemeValue, swatch } from "@/lib/themeColour";
 
 const SOURCE_NOTE = {
   saved: "Set here",
@@ -167,6 +168,71 @@ function PublicSiteCard({ overview, onChange, busy }) {
   );
 }
 
+// The theme colour. Pick a ready-made colour or any custom one; choosing only previews it on this screen, and Save makes it the colour
+// everyone sees. Leaving without saving puts the saved colour back.
+function ThemeColourCard({ overview, onSave, busy }) {
+  const saved = overview.settings.find((s) => s.key === "theme_color")?.value || DEFAULT_THEME;
+  const [choice, setChoice] = useState(saved);
+  useEffect(() => setChoice(saved), [saved]);
+  useEffect(() => {
+    applyThemeColour(choice);
+    return () => applyThemeColour(saved);
+  }, [choice, saved]);
+  const custom = !THEME_PRESETS.some((p) => p.key === choice);
+  const customHex = /^#[0-9a-fA-F]{6}$/.test(choice) ? choice.toLowerCase() : "#1b7f4f";
+  const dirty = choice !== saved;
+  return (
+    <section className="rounded-2xl border border-border bg-card p-5" aria-label="Theme colour">
+      <h3 className="text-sm font-semibold flex items-center gap-2"><Palette className="w-4 h-4 text-brand" aria-hidden="true" /> Theme colour</h3>
+      <p className="text-xs text-muted-foreground mt-1 max-w-xl">
+        The colour of the staff dashboards, the porter page and the sign-in card. It applies to everyone once you save. The public website keeps its own look.
+      </p>
+      <div className="mt-4 flex flex-wrap gap-3" role="radiogroup" aria-label="Ready-made colours">
+        {THEME_PRESETS.map((p) => {
+          const sw = swatch(p.key);
+          const on = choice === p.key;
+          return (
+            <button
+              key={p.key}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              onClick={() => setChoice(p.key)}
+              className={`group flex w-20 flex-col items-center gap-1.5 rounded-xl border p-2 text-xs transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${on ? "border-primary bg-secondary font-semibold" : "border-border"}`}
+            >
+              <span className="relative flex h-10 w-full overflow-hidden rounded-lg border border-black/10">
+                <span className="w-1/2" style={{ background: sw.deep }} />
+                <span className="w-1/2" style={{ background: sw.light }} />
+                {on && <Check className="absolute inset-0 m-auto h-4 w-4 text-white mix-blend-difference" aria-hidden="true" />}
+              </span>
+              {p.label}
+            </button>
+          );
+        })}
+      </div>
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        <Label htmlFor="theme-custom" className="text-xs">Or choose your own</Label>
+        <input
+          id="theme-custom"
+          type="color"
+          value={customHex}
+          onChange={(e) => setChoice(e.target.value.toLowerCase())}
+          className={`h-9 w-14 cursor-pointer rounded-md border bg-transparent p-0.5 ${custom ? "border-primary" : "border-border"}`}
+          aria-label="Custom colour"
+        />
+        {custom && isThemeValue(choice) && <span className="font-mono text-xs text-muted-foreground">{choice} · hue {Math.round(hexToHsl(choice).h)}°</span>}
+      </div>
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        <Button disabled={busy || !dirty} onClick={() => onSave(choice)}>
+          {busy ? <Loader2 className="w-4 h-4 animate-spin mr-2" aria-hidden="true" /> : null}Save theme colour
+        </Button>
+        {dirty && <Button variant="ghost" disabled={busy} onClick={() => setChoice(saved)}>Undo</Button>}
+        <span className="text-xs text-muted-foreground" aria-live="polite">{dirty ? "Previewing on this screen. Not saved yet." : "This is the saved colour."}</span>
+      </div>
+    </section>
+  );
+}
+
 // The admin Settings page. Everything is drawn from the list the adminSettings function sends, so the rules shown here are
 // the rules the server enforces. API keys are written but never read back.
 export default function AdminSettings() {
@@ -243,6 +309,21 @@ export default function AdminSettings() {
       setError(e.message || "Could not change the public website.");
     } finally {
       setSiteBusy(false);
+    }
+  };
+
+  const [themeBusy, setThemeBusy] = useState(false);
+  const saveThemeColour = async (value) => {
+    setThemeBusy(true);
+    setError("");
+    try {
+      adopt((await call({ action: "save", changes: { theme_color: value } })).overview);
+      adoptThemeColour(value);
+      refreshPublic();
+    } catch (e) {
+      setError(e.message || "Could not save the theme colour.");
+    } finally {
+      setThemeBusy(false);
     }
   };
 
@@ -365,6 +446,7 @@ export default function AdminSettings() {
       )}
 
       <PublicSiteCard overview={overview} onChange={setPublicSite} busy={siteBusy} />
+      <ThemeColourCard overview={overview} onSave={saveThemeColour} busy={themeBusy} />
 
       {order.map((group) => {
         const allFields = (byGroup[group] || []).filter(visible).filter((f) => !f.superAdminOnly);
