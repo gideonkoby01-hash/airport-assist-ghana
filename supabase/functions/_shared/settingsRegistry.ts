@@ -65,6 +65,8 @@ export const SETTINGS: SettingDef[] = [
 
   { key: 'sms_enabled', group: 'sms', label: 'Send text messages', type: 'boolean', default: 'false', public: true,
     help: 'Switch on only after the Hubtel keys and the sender name are saved and a test text has reached your phone. Each text costs Hubtel credit.' },
+  { key: 'sms_porter_commission', group: 'sms', label: 'Text porters their commission', type: 'boolean', default: 'true',
+    help: 'When on, each porter is texted the moment a sale is recorded or their job is done, saying how many passengers they handled and the commission they earned. Switch off to stop these texts (passengers are not affected). Needs "Send text messages" to be on.' },
   { key: 'sms_sender_id', group: 'sms', label: 'Sender name', type: 'text', default: '', maxLength: 11, optional: true,
     help: 'What passengers see as the sender: up to 11 letters or numbers, no spaces (for example AirportAsst). Hubtel must approve it for your account first; ask Hubtel support if texts are refused.' },
 

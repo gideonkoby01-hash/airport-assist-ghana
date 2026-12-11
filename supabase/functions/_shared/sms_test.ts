@@ -96,12 +96,12 @@ Deno.test('text message settings: off by default, a sender name is checked, and 
 import { clearConfigCache } from './config.ts';
 import { smsBookingPassenger, smsPaymentReceipt, smsPorter, smsPorterJobDone } from './sms.ts';
 
-function fakeDb({ smsOn = true, porters = [] as Record<string, any>[] } = {}) {
+function fakeDb({ smsOn = true, porterTexts = true, porters = [] as Record<string, any>[] } = {}) {
   const sent: Record<string, any>[] = [];
   const db: any = {
     sent,
     from: (table: string) => {
-      if (table === 'app_settings') return { select: () => Promise.resolve({ data: smsOn ? [{ key: 'sms_enabled', value: 'true' }, { key: 'sms_sender_id', value: 'AirportAsst' }] : [], error: null }) };
+      if (table === 'app_settings') return { select: () => Promise.resolve({ data: smsOn ? [{ key: 'sms_enabled', value: 'true' }, { key: 'sms_sender_id', value: 'AirportAsst' }, { key: 'sms_porter_commission', value: String(porterTexts) }] : [], error: null }) };
       if (table === 'app_secrets') return { select: () => ({ eq: () => ({ maybeSingle: () => Promise.resolve({ data: null }) }) }) };
       if (table === 'porters') {
         return {
@@ -167,4 +167,17 @@ Deno.test('nobody is texted while text messages are off, and a customer with onl
   assertEquals([emailOnly.reason, on.sent.length], ['no_phone', 0]);
   await smsBookingPassenger(on, { id: 'b', contact: '024 123 4567' }, { eventKey: 'k2', build: (c) => `${c}: hi` });
   assertEquals([on.sent.length, on.sent[0].to_phone, on.sent[0].body], [1, '233241234567', 'Airport Assist Ghana: hi']);
+});
+
+Deno.test('the admin can switch porter commission texts off without stopping passenger texts', async () => {
+  clearConfigCache();
+  const db = fakeDb({ porterTexts: false, porters: [{ id: 'p1', full_name: 'Kofi', phone_number: '0241111111', active: true }] });
+  assertEquals((await smsPorter(db, { porter_id: 'p1' }, { eventKey: 'k', build: () => 'x' })).reason, 'porter_sms_off');
+  await smsBookingPassenger(db, { id: 'b', contact: '0241234567' }, { eventKey: 'k2', build: () => 'hi' });
+  assertEquals(db.sent.length, 1);
+  assertEquals(db.sent[0].to_phone, '233241234567');
+  clearConfigCache();
+  const on = fakeDb({ porters: [{ id: 'p1', full_name: 'Kofi', phone_number: '0241111111', active: true }] });
+  await smsPorter(on, { porter_id: 'p1' }, { eventKey: 'k', build: () => 'x' }); // no Hubtel keys in this stand-in, so it fails, but it is attempted
+  assertEquals([on.sent.length, on.sent[0].to_phone], [1, '233241111111']);
 });
