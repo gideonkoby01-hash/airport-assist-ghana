@@ -6,9 +6,12 @@ import { normalizePhone } from './phone.ts';
 // same event is never texted twice), a failure is reported and never thrown (so the booking that triggered it still succeeds), and the
 // phone number and text are erased from the log once Hubtel accepts the message.
 
-export type SmsResult = { status: 'sent' | 'duplicate' | 'skipped' | 'failed'; sent: boolean; reason?: string; message?: string };
+export type SmsResult = { status: 'sent' | 'duplicate' | 'skipped' | 'failed'; sent: boolean; reason?: string; message?: string; messageId?: string };
 
-const HUBTEL_URL = 'https://smsc.hubtel.com/v1/messages/send';
+// Hubtel's documented SMS address (developers.hubtel.com/docs/api/v1/sms). Sending is a POST with Basic authentication; the
+// result of a message is read back with GET /v1/messages/{messageId}.
+const HUBTEL_BASE = 'https://sms.hubtel.com/v1/messages';
+const HUBTEL_URL = `${HUBTEL_BASE}/send`;
 
 /** A phone number as Hubtel wants it: digits with the country code and no plus (233241234567), or null. */
 export function smsNumber(text: unknown): string | null {
@@ -37,22 +40,40 @@ export function parseHubtelReply(httpStatus: number, bodyText: string): HubtelRe
   return { ok: false, message: `Hubtel did not send the text (${httpStatus}${code !== undefined ? `, status ${code}` : ''})${said ? `: ${said}` : '.'}`.slice(0, 300) };
 }
 
-/** One send through Hubtel. Tries the POST form; if the server does not know it, the same address's quick-send form. */
+/** One send through Hubtel: a POST with the three documented fields (From, To, Content) and Basic authentication. The keys never go in the address. */
 export async function sendViaHubtel(
   creds: { clientId: string; clientSecret: string; from: string },
   msg: { to: string; content: string; reference?: string },
   fetchFn: typeof fetch = fetch,
 ): Promise<HubtelReply> {
-  let res = await fetchFn(HUBTEL_URL, {
+  const res = await fetchFn(HUBTEL_URL, {
     method: 'POST',
     headers: { Authorization: `Basic ${btoa(`${creds.clientId}:${creds.clientSecret}`)}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ From: creds.from, To: msg.to, Content: msg.content, RegisteredDelivery: true, ...(msg.reference ? { ClientReference: msg.reference.slice(0, 50) } : {}) }),
+    body: JSON.stringify({ From: creds.from, To: msg.to, Content: msg.content }),
   });
-  if (res.status === 404 || res.status === 405) {
-    const q = new URLSearchParams({ clientid: creds.clientId, clientsecret: creds.clientSecret, from: creds.from, to: msg.to, content: msg.content });
-    res = await fetchFn(`${HUBTEL_URL}?${q}`);
-  }
   return parseHubtelReply(res.status, await res.text());
+}
+
+export interface HubtelMessageStatus { ok: boolean; httpStatus: number; delivery?: string; message: string; raw: unknown }
+
+/** Reads one message's result back from Hubtel (delivered, undelivered, rejected or expired) by the messageId Hubtel gave when it accepted it. */
+export async function getHubtelMessage(
+  creds: { clientId: string; clientSecret: string },
+  messageId: string,
+  fetchFn: typeof fetch = fetch,
+): Promise<HubtelMessageStatus> {
+  if (!/^[A-Za-z0-9-]{8,64}$/.test(messageId)) return { ok: false, httpStatus: 0, message: 'That does not look like a Hubtel message id.', raw: null };
+  const res = await fetchFn(`${HUBTEL_BASE}/${encodeURIComponent(messageId)}`, {
+    headers: { Authorization: `Basic ${btoa(`${creds.clientId}:${creds.clientSecret}`)}` },
+  });
+  const text = await res.text();
+  let raw: unknown = text.slice(0, 500);
+  try { raw = JSON.parse(text); } catch { /* keep the text */ }
+  if (res.status === 401 || res.status === 403) return { ok: false, httpStatus: res.status, message: 'Hubtel did not accept the client ID and secret.', raw };
+  if (res.status === 404) return { ok: false, httpStatus: 404, message: 'Hubtel has no message with that id.', raw };
+  const delivery = raw && typeof raw === 'object' ? String((raw as Record<string, unknown>).status ?? '') : '';
+  if (res.status >= 200 && res.status < 300 && delivery) return { ok: true, httpStatus: res.status, delivery, message: `Hubtel says: ${delivery}.`, raw };
+  return { ok: false, httpStatus: res.status, message: `Hubtel answered ${res.status} without a delivery status.`, raw };
 }
 
 /**
@@ -102,7 +123,7 @@ export async function sendSms(
     }
     if (!reply.ok) return await fail(reply.message, 'provider_rejected');
     await settle({ status: 'sent', details: reply.message, provider_id: reply.messageId ?? null, to_phone: null, body: null });
-    return { status: 'sent', sent: true };
+    return { status: 'sent', sent: true, messageId: reply.messageId };
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);
     console.error(`sms: ${opts.eventKey} failed: ${message}`);

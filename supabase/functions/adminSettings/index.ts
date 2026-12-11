@@ -1,7 +1,7 @@
 import { adminClient, appUrl, requireCaller } from '../_shared/auth.ts';
 import { buildOverview, clearSecret, resetSetting, saveSecret, saveSettings, superAdminState } from '../_shared/adminSettings.ts';
 import { getSecret, loadSettings } from '../_shared/config.ts';
-import { sendSms } from '../_shared/sms.ts';
+import { getHubtelMessage, sendSms } from '../_shared/sms.ts';
 import { sendTransactionalEmail } from '../_shared/email.ts';
 import { checkKey, keyMode, PaystackError } from '../_shared/paystack.ts';
 import { loadSmtpConfig } from '../_shared/emailConfig.ts';
@@ -101,7 +101,17 @@ serve('adminSettings', async (req) => {
         eventKey: `test:${crypto.randomUUID()}`, to: body.phone, test: true,
         text: `${settings.str('company_name') || 'Airport Assist Ghana'}: this is a test text. Text messages are working.`,
       });
-      return json({ ok: result.sent, status: result.status, message: result.sent ? 'The test text was sent. It should reach the phone within a minute.' : (result.message ?? 'The test text could not be sent.') });
+      return json({ ok: result.sent, status: result.status, message_id: result.messageId ?? null, message: result.sent ? 'The test text was sent. It should reach the phone within a minute.' : (result.message ?? 'The test text could not be sent.') });
+    }
+
+    case 'sms_status': {
+      // Asks Hubtel what became of one message (delivered, undelivered, rejected or expired), by the message id Hubtel gave when it accepted it.
+      const hits = await admin.rpc('hit_rate_limit', { p_key: `sms-status:${user.id}`, p_window_seconds: 3600 });
+      if ((hits.data ?? 0) > 60) throw new HttpError(429, 'That is enough status checks for now. Try again in an hour.');
+      const clientId = await getSecret(admin, 'HUBTEL_CLIENT_ID', { fresh: true });
+      const clientSecret = await getSecret(admin, 'HUBTEL_CLIENT_SECRET', { fresh: true });
+      if (!clientId || !clientSecret) return json({ ok: false, message: 'Save the Hubtel client ID and secret first.', raw: null });
+      return json(await getHubtelMessage({ clientId, clientSecret }, String(body.message_id ?? '').trim()));
     }
 
     default:

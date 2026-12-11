@@ -1,6 +1,6 @@
 // Run: deno test --allow-all supabase/functions/_shared/sms_test.ts
 import { assertEquals } from 'jsr:@std/assert@1';
-import { parseHubtelReply, sendViaHubtel, senderProblem, smsConfirmed, smsNumber, smsStatus, smsSupervisorAssigned } from './sms.ts';
+import { parseHubtelReply, sendViaHubtel, getHubtelMessage, senderProblem, smsConfirmed, smsNumber, smsStatus, smsSupervisorAssigned } from './sms.ts';
 import { SETTING_BY_KEY, SECRET_BY_NAME, validateSetting, validateTogether } from './settingsRegistry.ts';
 
 const booking = { reference: 'AAG-1234', airline: 'BA', flight_number: '078', flight_date: '2026-12-01', scheduled_flight_time: '10:30', outstanding_balance: 100 };
@@ -51,20 +51,32 @@ Deno.test('a send posts JSON with the client ID and secret as Basic auth', async
   assertEquals(r.ok, true);
   assertEquals(seen.length, 1);
   assertEquals(seen[0].init?.method, 'POST');
+  assertEquals(seen[0].url, 'https://sms.hubtel.com/v1/messages/send');
   assertEquals((seen[0].init?.headers as Record<string, string>).Authorization, `Basic ${btoa('id:sec')}`);
-  assertEquals(JSON.parse(String(seen[0].init?.body)), { From: 'AAG', To: '233241234567', Content: 'Hello', RegisteredDelivery: true, ClientReference: 'ref-1' });
+  assertEquals(JSON.parse(String(seen[0].init?.body)), { From: 'AAG', To: '233241234567', Content: 'Hello' });
 });
 
-Deno.test('if the POST address is not known, the quick-send form of it is tried', async () => {
+Deno.test('the keys are never put in the address, even when Hubtel does not know the POST', async () => {
   const seen: string[] = [];
-  const fakeFetch = ((url: string, init?: RequestInit) => {
-    seen.push(`${init?.method ?? 'GET'} ${url}`);
-    return Promise.resolve(init?.method === 'POST' ? new Response('', { status: 404 }) : new Response('{"status":0,"messageId":"m2"}', { status: 200 }));
-  }) as typeof fetch;
+  const fakeFetch = ((url: string, init?: RequestInit) => { seen.push(`${init?.method ?? 'GET'} ${url}`); return Promise.resolve(new Response('', { status: 404 })); }) as typeof fetch;
   const r = await sendViaHubtel({ clientId: 'id', clientSecret: 'sec', from: 'AAG' }, { to: '233241234567', content: 'Hi there' }, fakeFetch);
-  assertEquals([r.ok, r.messageId], [true, 'm2']);
-  assertEquals(seen.length, 2);
-  assertEquals(seen[1].startsWith('GET https://smsc.hubtel.com/v1/messages/send?clientid=id&clientsecret=sec&from=AAG&to=233241234567&content=Hi+there'), true);
+  assertEquals(r.ok, false);
+  assertEquals(seen, ['POST https://sms.hubtel.com/v1/messages/send']);
+});
+
+Deno.test('reading a message back from Hubtel: delivered, not found, bad keys, odd ids', async () => {
+  const reply = (status: number, body: string) => ((url: string, init?: RequestInit) => {
+    assertEquals(init?.method ?? 'GET', 'GET');
+    assertEquals((init?.headers as Record<string, string>).Authorization, `Basic ${btoa('id:sec')}`);
+    assertEquals(url, 'https://sms.hubtel.com/v1/messages/fab43849-6c5b-4334-a88b-d06520b1ace8');
+    return Promise.resolve(new Response(body, { status }));
+  }) as typeof fetch;
+  const id = 'fab43849-6c5b-4334-a88b-d06520b1ace8';
+  const ok = await getHubtelMessage({ clientId: 'id', clientSecret: 'sec' }, id, reply(200, '{"messageId":"fab43849-6c5b-4334-a88b-d06520b1ace8","status":"Delivered","to":"233241234567"}'));
+  assertEquals([ok.ok, ok.delivery], [true, 'Delivered']);
+  assertEquals((await getHubtelMessage({ clientId: 'id', clientSecret: 'sec' }, id, reply(404, '{}'))).message, 'Hubtel has no message with that id.');
+  assertEquals((await getHubtelMessage({ clientId: 'id', clientSecret: 'sec' }, id, reply(401, '{}'))).ok, false);
+  assertEquals((await getHubtelMessage({ clientId: 'id', clientSecret: 'sec' }, '../../x?y=1', reply(200, '{}'))).httpStatus, 0);
 });
 
 Deno.test('text message settings: off by default, a sender name is checked, and it is needed to switch on', () => {

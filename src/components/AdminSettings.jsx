@@ -252,6 +252,9 @@ export default function AdminSettings() {
   const [smsPhone, setSmsPhone] = useState("");
   const [smsTesting, setSmsTesting] = useState(false);
   const [smsResult, setSmsResult] = useState(null);
+  const [smsMessageId, setSmsMessageId] = useState("");
+  const [smsChecking, setSmsChecking] = useState(false);
+  const [smsStatus, setSmsStatus] = useState(null);
 
   const adopt = useCallback((o) => {
     setOverview(o);
@@ -389,11 +392,25 @@ export default function AdminSettings() {
     }
   };
 
+  const checkSmsStatus = async () => {
+    setSmsChecking(true);
+    setSmsStatus(null);
+    try {
+      setSmsStatus(await call({ action: "sms_status", message_id: smsMessageId }));
+    } catch (e) {
+      setSmsStatus({ ok: false, message: e.message || "Could not ask Hubtel." });
+    } finally {
+      setSmsChecking(false);
+    }
+  };
+
   const sendTestSms = async () => {
     setSmsTesting(true);
     setSmsResult(null);
     try {
-      setSmsResult(await call({ action: "test_sms", phone: smsPhone }));
+      const result = await call({ action: "test_sms", phone: smsPhone });
+      setSmsResult(result);
+      if (result.message_id) setSmsMessageId(result.message_id);
     } catch (e) {
       setSmsResult({ ok: false, message: e.message || "The test text could not be sent." });
     } finally {
@@ -536,6 +553,21 @@ export default function AdminSettings() {
                     </Button>
                   </div>
                   {smsResult && <p className={`text-sm ${smsResult.ok ? "text-emerald-700" : "text-destructive"}`} role="status">{smsResult.message}</p>}
+                  <div className="flex flex-wrap items-end gap-3">
+                    <div className="space-y-1.5">
+                      <Label htmlFor="sms-message-id" className="text-xs">Check what became of a text (Hubtel message id)</Label>
+                      <Input id="sms-message-id" placeholder="Filled in after a test text" value={smsMessageId} onChange={(e) => setSmsMessageId(e.target.value)} className="w-80 max-w-full font-mono text-xs" />
+                    </div>
+                    <Button variant="outline" onClick={checkSmsStatus} disabled={smsChecking || !smsMessageId.trim()}>
+                      {smsChecking ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null} Check status
+                    </Button>
+                  </div>
+                  {smsStatus && (
+                    <div className="space-y-1" role="status">
+                      <p className={`text-sm ${smsStatus.ok ? "text-emerald-700" : "text-destructive"}`}>{smsStatus.message}</p>
+                      {smsStatus.raw != null && <pre className="max-h-48 overflow-auto rounded-md bg-secondary p-2 text-xs">{JSON.stringify(smsStatus.raw, null, 2)}</pre>}
+                    </div>
+                  )}
                   <div className="rounded-lg border border-border p-3 text-xs text-muted-foreground space-y-2">
                     <p className="font-medium text-foreground">Set up text messages (once)</p>
                     <ol className="list-decimal pl-5 space-y-1">
