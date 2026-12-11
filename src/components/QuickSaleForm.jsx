@@ -1,4 +1,5 @@
 import { isPorterService } from "@/lib/services";
+import { saleReceiptNote } from "@/lib/saleReceiptNote";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Loader2, CheckCircle2, Zap } from "lucide-react";
 import { api } from "@/api/db";
@@ -25,6 +26,8 @@ export default function QuickSaleForm({ onRecorded = undefined }) {
   const [direction, setDirection] = useState("arrival");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
+  const [receipts, setReceipts] = useState(null);
   const [flightNumber, setFlightNumber] = useState("");
   const [airline, setAirline] = useState("");
   // The airline is picked from a list; "Another airline" opens a box for any that is not on it.
@@ -57,7 +60,7 @@ export default function QuickSaleForm({ onRecorded = undefined }) {
   const tooHigh = discounted && Number(amount) > gross;
 
   const reset = () => {
-    setDone(null); setCode(""); setCount(1); setName(""); setPhone(""); setDiscounted(false); setAmount("");
+    setDone(null); setCode(""); setCount(1); setName(""); setPhone(""); setEmail(""); setReceipts(null); setDiscounted(false); setAmount("");
     setReason(""); setPorterIds([""]); setFlightNumber(""); setAirline(""); setOtherAirline(false); setFlightTime(""); setError("");
     key.current = crypto.randomUUID();
   };
@@ -104,6 +107,7 @@ export default function QuickSaleForm({ onRecorded = undefined }) {
         direction,
         name: name.trim(),
         phone: phone.trim(),
+        email: !pkg || isPorterService(pkg) ? undefined : email.trim() || undefined,
         method,
         override_amount: discounted ? Number(amount) : undefined,
         override_reason: discounted ? reason.trim() : undefined,
@@ -114,6 +118,7 @@ export default function QuickSaleForm({ onRecorded = undefined }) {
         porters_waived: waivedCount,
       });
       if (res?.data?.error) throw new Error(res.data.error);
+      setReceipts(res.data.receipts ?? null);
       setDone(res.data.booking);
       if (onRecorded) onRecorded(res.data.booking);
     } catch (err) {
@@ -131,6 +136,7 @@ export default function QuickSaleForm({ onRecorded = undefined }) {
         <p className="text-sm text-muted-foreground mt-1">
           {done.reference} · {done.package_name} · {formatGHS(done.total_value)} ({PAYMENT_METHOD_LABELS[done.payment_method] || done.payment_method})
         </p>
+        {receipts && <p className="text-xs text-muted-foreground mt-2">{saleReceiptNote(receipts)}</p>}
         {!isPorterService(done.package_code, packages) && (
           <p className="text-xs text-emerald-700 mt-2">Your commission of {formatGHS(supervisorCommission)} is added automatically and comes off today's takings.</p>
         )}
@@ -188,7 +194,20 @@ export default function QuickSaleForm({ onRecorded = undefined }) {
           <Label htmlFor="qs-phone">Phone (optional)</Label>
           <Input id="qs-phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
         </div>
+        {pkg && !isPorterService(pkg) && (
+          <div className="space-y-1.5 sm:col-span-2">
+            <Label htmlFor="qs-email">Email for the invoice (optional)</Label>
+            <Input id="qs-email" type="email" autoComplete="off" value={email} onChange={(e) => setEmail(e.target.value)} />
+          </div>
+        )}
       </div>
+      {pkg && (
+        <p className="text-xs text-muted-foreground" role="note">
+          {isPorterService(pkg)
+            ? "The customer is sent a confirmation receipt by text message. Enter their phone number above."
+            : "The customer is sent an invoice by email and a confirmation receipt by text message, to whatever you enter above."}
+        </p>
+      )}
 
       <fieldset className="rounded-lg border border-border p-3 space-y-3">
         <legend className="px-1 text-xs font-semibold text-muted-foreground">Flight (optional)</legend>
