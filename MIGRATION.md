@@ -7,7 +7,7 @@ Work through it in order. Each section ends with how to confirm it worked. Nothi
 ## 0. What you need
 
 - A **Supabase** account (the Free plan is fine to start; see the note on email limits in step 4)
-- A **Resend** account, and a domain you control for sending email (for example `airportassistghana.com`)
+- A **Resend** account, and a domain you control for sending email (for example `airportassistops.com`)
 - A **Cloudflare** account with that domain's DNS on Cloudflare
 - A **Google Cloud** project for "Continue with Google" (optional but the app offers it)
 - On your computer: Node 22, the [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started), Git
@@ -30,15 +30,15 @@ Check: Table editor shows `service_packages` with 4 rows, and `bookings`, `payme
 
 ## 2. Resend (email)
 
-1. Resend > Domains > Add domain. Use a sending subdomain such as `mail.airportassistghana.com` if you want to keep it apart from everyday company email.
+1. Resend > Domains > Add domain. Use a sending subdomain such as `mail.airportassistops.com` if you want to keep it apart from everyday company email.
 2. Resend shows DNS records (SPF, DKIM, and a return-path record). Add each in Cloudflare DNS exactly as shown, set to **DNS only (grey cloud)**, not proxied. Click **Verify** in Resend; it can take from minutes to a few hours.
 3. Resend > API Keys > create a key with "Sending access" for that domain. Copy it once.
 4. Store the function secrets in Supabase (replace the values):
 
 ```bash
 supabase secrets set RESEND_API_KEY=re_xxxxxxxx
-supabase secrets set EMAIL_FROM="Airport Assist Ghana <noreply@mail.airportassistghana.com>"
-supabase secrets set APP_URL=https://airportassistghana.com        # your final site address, no trailing slash
+supabase secrets set EMAIL_FROM="Airport Assist Ghana <noreply@mail.airportassistops.com>"
+supabase secrets set APP_URL=https://airportassistops.com        # your final site address, no trailing slash
 ```
 
 `APP_URL` is used for the links inside emails and for invitation redirects, so set it to the real production address. It is also the only website the functions will talk to (add preview sites to `ALLOWED_ORIGINS`, comma separated, if you test on them).
@@ -200,7 +200,7 @@ update public.app_settings set value = '19:00' where key = 'shift_night_start';
 
 In Supabase > **Authentication**:
 
-- **URL Configuration**: Site URL = `https://airportassistghana.com` (your production address). Redirect URLs: add `https://airportassistghana.com/**`, and for Cloudflare preview deployments `https://*.pages.dev/**` if you want to test them.
+- **URL Configuration**: Site URL = `https://airportassistops.com` (your production address). Redirect URLs: add `https://airportassistops.com/**`, and for Cloudflare preview deployments `https://*.pages.dev/**` if you want to test them.
   - **Invitation links depend on this.** The staff invitation email sends people to `<your site>/reset-password`. Supabase only honours that address if it is in the Redirect URLs list; otherwise it silently sends them to the Site URL (the homepage). Add the exact address people really use (for example `https://airport-assist-ghana.pages.dev/**` until your own domain is live) and set the function secret `APP_URL` to the same address.
 - **Authentication > Sign In / Providers > Email**: set *Email OTP expiration* to 86400 seconds (24 hours) so an invitation sent in the evening still works the next day.
 - **Sign In / Providers > Email**: "Confirm email" **on**; minimum password length **10**.
@@ -224,7 +224,7 @@ In Supabase > **Authentication**:
    - `VITE_SUPABASE_ANON_KEY` = the anon public key
    - `NODE_VERSION` = `22`
 4. Deploy. `public/_redirects` makes every route load the app, and `public/_headers` adds basic security headers and caching.
-5. Pages project > Custom domains > add `airportassistghana.com` (and `www`). Because DNS is on Cloudflare the records are created for you.
+5. Pages project > Custom domains > add `airportassistops.com` (and `www`). Because DNS is on Cloudflare the records are created for you.
 
 These `VITE_` values are public by design; the data is protected by the database rules, not by hiding them. Changing them needs a new deploy.
 
@@ -316,6 +316,19 @@ select public.transfer_super_admin('the-admin@example.com');
 ```
 
 The person must be an active admin. The previous super admin becomes an ordinary admin.
+
+## Live address: airportassistops.com
+
+The system's address is **https://airportassistops.com** (the domain is registered at Namecheap). The site stays hosted on Cloudflare Pages; the address is wired up like this, once:
+
+1. **Move the domain's DNS to Cloudflare (free).** Cloudflare dashboard > **Add a domain** > `airportassistops.com` > Free plan. Cloudflare shows two nameservers. At Namecheap: Domain List > **Manage** > **Nameservers** > **Custom DNS** > paste those two > save. Wait until Cloudflare shows the domain as **Active** (minutes to a few hours). Do this first if the domain has any email set up, because DNS records must be copied across.
+2. **Cloudflare Pages** > `airport-assist-ghana` > **Custom domains** > add `airportassistops.com`, and `www.airportassistops.com`. Wait for **Active**.
+3. **Supabase Edge Function secrets:** `APP_URL` = `https://airportassistops.com` and `ALLOWED_ORIGINS` = `https://www.airportassistops.com,https://airport-assist-ghana.pages.dev` (no trailing slashes). Set these before staff use the new address.
+4. **Supabase Authentication > URL Configuration:** Site URL = `https://airportassistops.com`. Redirect URLs: `https://airportassistops.com/**`, `https://www.airportassistops.com/**`, and keep the `pages.dev` one while both work.
+5. **Everyone signs in once more** at the new address (browsers keep sign-ins per address), and anyone with the site on their phone's home screen adds it again.
+6. **Email from the new domain (optional):** add `mail.airportassistops.com` in Resend, paste its records into **Cloudflare DNS** (not Namecheap, once step 1 is done), then set the sender in Admin > Settings > Email to `Airport Assist Ghana <noreply@mail.airportassistops.com>`.
+
+The public website is closed by default, so the bare address opens the Staff portal sign-in (or the dashboard when already signed in).
 
 ## Staff-only mode: closing the public website
 

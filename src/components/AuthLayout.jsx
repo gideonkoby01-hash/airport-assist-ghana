@@ -1,8 +1,7 @@
 import React from "react";
 
-// The stage every account screen sits on (sign in, forgot and reset password, choose a password, two-step verification): a deep navy
-// airport scene with the Akwaaba arrivals-hall photo faded into the background as a watermark, a large turning compass watermark, drifting gold and
-// violet light, a plane flying across the top, and one light card that rises into place. The card carries everything the person needs
+// The stage every account screen sits on (sign in, forgot and reset password, choose a password, two-step verification): a dark neutral
+// airport scene with the Akwaaba arrivals-hall photo faded into the background as a watermark, a large turning compass watermark, drifting gold light, a plane flying across the top, and one light card that rises into place. The card carries everything the person needs
 // in one column: the logo, what this screen is, the form. The three-colour strip along its top edge is the one from the logo.
 // All motion stops for people who prefer reduced motion (see index.css).
 export default function AuthLayout({ title, subtitle = undefined, footer = undefined, children = undefined }) {
@@ -12,7 +11,6 @@ export default function AuthLayout({ title, subtitle = undefined, footer = undef
       <img src="/images/auth-bg.webp" alt="" width="1920" height="1440" decoding="async" fetchPriority="low" className="auth-photo absolute inset-0 -z-30 h-full w-full object-cover object-[20%_45%] md:object-center" />
       <div className="auth-grid absolute inset-0 -z-20" aria-hidden="true" />
       <div className="auth-orb auth-orb-a absolute -left-24 -top-24 -z-20 h-[26rem] w-[26rem] bg-[#d4af37]/25" aria-hidden="true" />
-      <div className="auth-orb auth-orb-b absolute -bottom-32 -right-24 -z-20 h-[30rem] w-[30rem] bg-[#7c3aed]/25" aria-hidden="true" />
 
       {/* a large compass watermark that turns very slowly */}
       <svg className="auth-rings pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[150vmin] w-[150vmin] -translate-x-1/2 -translate-y-1/2 text-white/[0.07]" viewBox="0 0 400 400" fill="none" stroke="currentColor" aria-hidden="true">
