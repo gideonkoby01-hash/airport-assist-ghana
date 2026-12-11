@@ -328,9 +328,9 @@
 
 /* ---- Staff sign-in and the other account screens: a dark airport stage with a faded photo, drifting light and a card that rises into place.
    Every animation is switched off for people who prefer reduced motion. ---- */
-.auth-stage { background: radial-gradient(120% 90% at 20% 0%, #17406f 0%, #0b213c 55%, #07162a 100%); color: #fff; }
-.auth-photo { opacity: 0.34; filter: grayscale(0.15) contrast(1.08); mix-blend-mode: luminosity; }
-.auth-vignette { background: radial-gradient(80% 70% at 50% 40%, transparent 0%, rgba(7, 22, 42, 0.55) 70%, rgba(7, 22, 42, 0.9) 100%); }
+.auth-stage { background: #141210; color: #fff; }
+.auth-photo { opacity: 0.5; }
+.auth-vignette { background: radial-gradient(80% 70% at 50% 40%, rgba(0, 0, 0, 0.18) 0%, rgba(0, 0, 0, 0.4) 70%, rgba(0, 0, 0, 0.7) 100%); }
 .auth-orb { filter: blur(70px); border-radius: 9999px; }
 .auth-grid { background-image: linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px); background-size: 56px 56px;
   -webkit-mask-image: radial-gradient(70% 60% at 50% 45%, #000 20%, transparent 80%); mask-image: radial-gradient(70% 60% at 50% 45%, #000 20%, transparent 80%); }
@@ -349,7 +349,6 @@
 @media (prefers-reduced-motion: no-preference) {
   .auth-photo { animation: auth-kenburns 40s ease-in-out infinite alternate; transform-origin: 60% 40%; will-change: transform; }
   .auth-orb-a { animation: auth-drift-a 22s ease-in-out infinite alternate; }
-  .auth-orb-b { animation: auth-drift-b 28s ease-in-out infinite alternate; }
   .auth-rings { animation: auth-spin 120s linear infinite; }
   .auth-plane { animation: auth-fly 16s linear infinite; }
   .auth-card { animation: auth-rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
@@ -365,7 +364,6 @@
 }
 @keyframes auth-kenburns { from { transform: scale(1.04) translate3d(0, 0, 0); } to { transform: scale(1.16) translate3d(-1.5%, -1%, 0); } }
 @keyframes auth-drift-a { from { transform: translate3d(-4%, -2%, 0) scale(1); } to { transform: translate3d(10%, 8%, 0) scale(1.15); } }
-@keyframes auth-drift-b { from { transform: translate3d(6%, 4%, 0) scale(1.1); } to { transform: translate3d(-12%, -6%, 0) scale(0.95); } }
 @keyframes auth-spin { to { transform: rotate(360deg); } }
 @keyframes auth-fly { from { offset-distance: -5%; } to { offset-distance: 105%; } }
 @keyframes auth-rise { from { opacity: 0; transform: translateY(28px) scale(0.98); filter: blur(8px); } to { opacity: 1; transform: none; filter: none; } }
