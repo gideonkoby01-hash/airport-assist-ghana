@@ -2,7 +2,7 @@ import { adminClient, recipientsByRole, requireCaller } from '../_shared/auth.ts
 import { bookingOwnerId, canOperateBooking } from '../_shared/bookingAccess.ts';
 import { HttpError, json, readBody, serve } from '../_shared/http.ts';
 import { accraTime, emailBookingPassenger } from '../_shared/notify.ts';
-import { smsBookingPassenger, smsStatus } from '../_shared/sms.ts';
+import { smsBookingPassenger, smsPorter, smsPorterJobDone, smsStatus } from '../_shared/sms.ts';
 
 const ALLOWED = ['confirmed', 'assigned', 'in_progress', 'completed', 'cancelled', 'no_show'];
 const NOTIFIABLE = ['in_progress', 'completed', 'cancelled', 'no_show'];
@@ -68,6 +68,18 @@ serve('updateBookingStatus', async (req) => {
       eventKey: `sms_status:${bookingId}:${previous}:${newStatus}:${updated.updated_date}`,
       build: (company) => smsStatus(newStatus, updated, company) ?? '',
     }).catch((e) => console.error('updateBookingStatus: passenger text failed:', e instanceof Error ? e.message : e));
+  }
+
+  // The moment a job is done, each porter on it gets a text (only a text) saying it is done and what it earned them.
+  if (newStatus === 'completed') {
+    for (const entry of Array.isArray(updated.porters) ? updated.porters : []) {
+      const who = String(entry.porter_id || entry.porter_name || '').toLowerCase();
+      if (!who) continue;
+      await smsPorter(admin, entry, {
+        eventKey: `sms_porter_done:${bookingId}:${who}`, relatedEntityId: bookingId,
+        build: (company) => smsPorterJobDone(updated, company, entry),
+      }).catch((e) => console.error('updateBookingStatus: porter text failed:', e instanceof Error ? e.message : e));
+    }
   }
 
   if (!NOTIFIABLE.includes(newStatus)) {

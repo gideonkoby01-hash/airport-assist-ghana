@@ -105,14 +105,17 @@ How it behaves:
 
 ### 2d. Text messages to passengers through Hubtel (optional)
 
-**Who gets what:** every online booking is confirmed by text message to the phone number on the booking (when texts are switched on). Every service except **Porter Service Only** also emails a receipt, so its email address is required. For **Porter Service Only** the email address is optional: the text is the confirmation, and an email copy is sent only if the passenger gave an address (the booking page says which, and hides the online "Pay now" when there is no email, since card payment needs one). Walk-in bookings at the desk are not texted or emailed.
-
-Passengers can be texted at the phone number on their booking: when the booking is received, when a supervisor is assigned (with the supervisor's name and number), and when the service starts, finishes, is cancelled or missed. Staff are not texted, and walk-in bookings are not texted. Emails carry on as normal. It is **off** until you switch it on.
+**Who gets what.** An online customer gives an **email address, a phone number, or both** (neither is compulsory, but at least one is needed). The receipt goes by each one given:
+- **Email** (if given): the booking confirmation and receipt, the supervisor details, status updates and the payment receipt.
+- **Text message** (if a phone number is given, and texts are switched on): the booking confirmation, the supervisor's name and number, status updates (started, completed, cancelled, missed) and a **payment receipt** whenever a payment is recorded.
+- Card payment online needs an email address, so the "Pay now" button is hidden when none was given (they pay at the airport).
+- **Porters** get a text, and only a text, **the moment a job is done**: when the supervisor marks the booking completed, each porter on it is told it is done, how many passengers they handled and what they earned. It goes to the phone number in the porter register.
+- Walk-in bookings at the desk (phone number always taken) are not emailed, and get no booking or status texts. Staff other than porters are not texted. It is **off** until you switch it on.
 
 1. Hubtel account: SMS switched on, with credit. Copy the SMS **client ID and client secret**.
 2. Ask Hubtel to approve a **sender name** (up to 11 letters or numbers, no spaces).
 3. Admin > Settings > **Text messages**: save the client ID and secret, type the sender name and save.
-4. Type your own number next to **Send test text** and press it. When the text arrives, switch on "Text passengers about their booking" and save.
+4. Type your own number next to **Send test text** and press it. When the text arrives, switch on "Send text messages" and save.
 
 What to know:
 - Each text costs Hubtel credit. If credit runs out the text fails (the booking is never affected) and the reason is kept in the `sms_deliveries` table.

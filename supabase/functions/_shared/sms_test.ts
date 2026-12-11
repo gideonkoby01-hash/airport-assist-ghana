@@ -79,3 +79,80 @@ Deno.test('text message settings: off by default, a sender name is checked, and 
   assertEquals(SECRET_BY_NAME.get('HUBTEL_CLIENT_ID')?.group, 'sms');
   assertEquals(SECRET_BY_NAME.get('HUBTEL_CLIENT_SECRET')?.group, 'sms');
 });
+
+// ---- who is texted what: a small in-memory stand-in for the database, with text messages on and no Hubtel keys saved ----
+import { clearConfigCache } from './config.ts';
+import { smsBookingPassenger, smsPaymentReceipt, smsPorter, smsPorterJobDone } from './sms.ts';
+
+function fakeDb({ smsOn = true, porters = [] as Record<string, any>[] } = {}) {
+  const sent: Record<string, any>[] = [];
+  const db: any = {
+    sent,
+    from: (table: string) => {
+      if (table === 'app_settings') return { select: () => Promise.resolve({ data: smsOn ? [{ key: 'sms_enabled', value: 'true' }, { key: 'sms_sender_id', value: 'AirportAsst' }] : [], error: null }) };
+      if (table === 'app_secrets') return { select: () => ({ eq: () => ({ maybeSingle: () => Promise.resolve({ data: null }) }) }) };
+      if (table === 'porters') {
+        return {
+          select: () => ({
+            eq: (col: string, val: unknown) => {
+              if (col === 'id') return { maybeSingle: () => Promise.resolve({ data: porters.find((p) => p.id === val) ?? null }) };
+              return { ilike: (_c: string, name: string) => Promise.resolve({ data: porters.filter((p) => p.active && p.full_name.toLowerCase() === name.toLowerCase()), error: null }) };
+            },
+          }),
+        };
+      }
+      if (table === 'sms_deliveries') {
+        return {
+          insert: (row: Record<string, any>) => { sent.push({ ...row }); return { select: () => ({ single: () => Promise.resolve({ data: { id: `row${sent.length}` }, error: null }) }) }; },
+          update: () => ({ eq: () => Promise.resolve({ error: null }) }),
+        };
+      }
+      throw new Error('unexpected table ' + table);
+    },
+  };
+  return db;
+}
+const done = { reference: 'AAG-77', outstanding_balance: 0 };
+
+Deno.test('the texts for a receipt and a finished job', () => {
+  assertEquals(smsPaymentReceipt({ reference: 'AAG-77', outstanding_balance: 0 }, 'AAG', 700, 'cash'), 'AAG: receipt for booking AAG-77. GHS 700.00 received by cash. Paid in full. Thank you.');
+  assertEquals(smsPaymentReceipt({ reference: 'AAG-77', outstanding_balance: 100 }, 'AAG', 600, 'mobile_money'), 'AAG: receipt for booking AAG-77. GHS 600.00 received by mobile money. Balance still due: GHS 100.00.');
+  assertEquals(smsPorterJobDone(done, 'AAG', { passengers_handled: 2, commission: 60 }), 'AAG: job AAG-77 is done. You handled 2 passengers. You earned GHS 60.00. Thank you.');
+  assertEquals(smsPorterJobDone(done, 'AAG', { passengers_handled: 1, commission: 30 }), 'AAG: job AAG-77 is done. You handled 1 passenger. You earned GHS 30.00. Thank you.');
+  assertEquals(smsPorterJobDone(done, 'AAG', {}), 'AAG: job AAG-77 is done. Thank you.');
+});
+
+Deno.test('a porter is texted on the register number, a name-only entry only when it matches one porter', async () => {
+  clearConfigCache();
+  const db = fakeDb({ porters: [
+    { id: 'p1', full_name: 'Kofi Mensah', phone_number: '0241111111', active: true },
+    { id: 'p2', full_name: 'Ama Boateng', phone_number: '0242222222', active: true },
+    { id: 'p3', full_name: 'Twin', phone_number: '0243333333', active: true },
+    { id: 'p4', full_name: 'twin', phone_number: '0244444444', active: true },
+  ] });
+  const build = (c: string) => smsPorterJobDone(done, c, { passengers_handled: 2, commission: 60 });
+  await smsPorter(db, { porter_id: 'p1', porter_name: 'Kofi Mensah' }, { eventKey: 'k1', relatedEntityId: 'b1', build });
+  assertEquals(db.sent.length, 1);
+  assertEquals([db.sent[0].to_phone, db.sent[0].body.includes('job AAG-77 is done. You handled 2 passengers. You earned GHS 60.00')], ['233241111111', true]);
+  await smsPorter(db, { porter_name: 'ama boateng' }, { eventKey: 'k2', build });
+  assertEquals(db.sent[1].to_phone, '233242222222');
+  const ambiguous = await smsPorter(db, { porter_name: 'Twin' }, { eventKey: 'k3', build });
+  assertEquals([ambiguous.status, ambiguous.reason, db.sent.length], ['skipped', 'no_phone', 2]);
+  const unknown = await smsPorter(db, { porter_id: 'nobody' }, { eventKey: 'k4', build });
+  assertEquals([unknown.reason, db.sent.length], ['no_phone', 2]);
+});
+
+Deno.test('nobody is texted while text messages are off, and a customer with only an email is not texted at all', async () => {
+  clearConfigCache();
+  const off = fakeDb({ smsOn: false, porters: [{ id: 'p1', full_name: 'Kofi', phone_number: '0241111111', active: true }] });
+  assertEquals((await smsPorter(off, { porter_id: 'p1' }, { eventKey: 'k', build: () => 'x' })).reason, 'sms_off');
+  assertEquals((await smsBookingPassenger(off, { id: 'b', contact: '0241234567' }, { eventKey: 'k', build: () => 'x' })).reason, 'sms_off');
+  assertEquals(off.sent.length, 0);
+
+  clearConfigCache();
+  const on = fakeDb();
+  const emailOnly = await smsBookingPassenger(on, { id: 'b', contact: null, contact_email: 'a@b.co' }, { eventKey: 'k1', build: () => 'x' });
+  assertEquals([emailOnly.reason, on.sent.length], ['no_phone', 0]);
+  await smsBookingPassenger(on, { id: 'b', contact: '024 123 4567' }, { eventKey: 'k2', build: (c) => `${c}: hi` });
+  assertEquals([on.sent.length, on.sent[0].to_phone, on.sent[0].body], [1, '233241234567', 'Airport Assist Ghana: hi']);
+});

@@ -2,6 +2,7 @@ import { adminClient, requireCaller } from '../_shared/auth.ts';
 import { canOperateBooking, round2 } from '../_shared/bookingAccess.ts';
 import { HttpError, json, readBody, serve } from '../_shared/http.ts';
 import { emailBookingPassenger } from '../_shared/notify.ts';
+import { smsBookingPassenger, smsPaymentReceipt } from '../_shared/sms.ts';
 
 const METHODS = ['cash', 'mobile_money', 'card', 'corporate_account'];
 const METHOD_LABELS: Record<string, string> = { cash: 'Cash', mobile_money: 'Mobile money', card: 'Card', corporate_account: 'Corporate account' };
@@ -47,6 +48,11 @@ serve('recordPayment', async (req) => {
     } catch (e) {
       console.error('recordPayment: receipt email failed:', e instanceof Error ? e.message : e);
     }
+    // And by text message, to the phone number if one was given (only if text messages are switched on).
+    await smsBookingPassenger(admin, data, {
+      eventKey: `sms_payment:${bookingId}:${data.amount_collected}`,
+      build: (company) => smsPaymentReceipt(data, company, amount, method),
+    }).catch((e) => console.error('recordPayment: receipt text failed:', e instanceof Error ? e.message : e));
   }
   return json({ ok: true, booking: data });
 });

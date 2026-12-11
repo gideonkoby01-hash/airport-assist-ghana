@@ -4,7 +4,6 @@ import { STAFF_ROLES } from '../_shared/bookingAccess.ts';
 import { evaluateDiscount, normalizeCode, round2 } from '../_shared/discounts.ts';
 import { HttpError, json, readBody, serve } from '../_shared/http.ts';
 import { notifyNewBooking } from '../_shared/notify.ts';
-import { isPorterService } from '../_shared/porters.ts';
 import { makeReference } from '../_shared/reference.ts';
 import { checkFlight, isPhone } from '../_shared/validation.ts';
 
@@ -32,14 +31,15 @@ serve('createBooking', async (req) => {
   const actorKey = caller ? caller.id : `ip:${ip}`;
   const actorId = caller ? caller.id : 'guest';
   const contactEmail = String(body.contact_email ?? (caller && channel === 'online' ? caller.email : '') ?? '').trim().toLowerCase();
-  // Every service is confirmed by text message to the phone number. All but Porter Service Only also email a receipt, so only its email is optional.
-  const porterService = channel === 'online' && await isPorterService(admin, String(body.package_code ?? ''));
+  // A customer gives an email address, a phone number, or both: the receipt goes by each one given, and at least one is needed.
+  // (Staff booking at the desk always give the customer's phone number, below.)
+  const contactGiven = String(body.contact ?? '').trim();
   if (channel === 'online') {
-    if (!contactEmail && !porterService) throw new HttpError(400, 'Enter your email address. Your booking details are sent there.');
     if (contactEmail && (!EMAIL_REGEX.test(contactEmail) || contactEmail.length > 254)) throw new HttpError(400, 'Enter a valid email address.');
+    if (!contactEmail && !contactGiven) throw new HttpError(400, 'Enter an email address or a phone number. Your receipt is sent there.');
   }
   // Who a guest is, for limits and "one use each" rules: their email, or (with no email) their phone number.
-  const phoneDigits = String(body.contact ?? '').replace(/\D/g, '');
+  const phoneDigits = contactGiven.replace(/\D/g, '');
   const guestKey = contactEmail || `phone:${phoneDigits}`;
   const settings = await loadSettings(admin);
   // The admin can pause online booking (Admin > Settings). Staff at the desk are never blocked.
@@ -101,8 +101,9 @@ serve('createBooking', async (req) => {
   if (!flightNumber) throw new HttpError(400, 'Flight number is required.');
   if (!flightDate) throw new HttpError(400, 'Flight date is required.');
   if (!flightTime) throw new HttpError(400, 'Scheduled flight time is required.');
-  if (!contact) throw new HttpError(400, 'A contact number is required.');
-  if (!isPhone(contact)) throw new HttpError(400, 'Enter a valid contact phone number, including the country code if it is not a Ghana number.');
+  // Online customers may give just an email; a phone number is checked whenever one is given. A desk booking always has one.
+  if (!contact && channel === 'walk_in') throw new HttpError(400, 'A contact number is required.');
+  if (contact && !isPhone(contact)) throw new HttpError(400, 'Enter a valid contact phone number, including the country code if it is not a Ghana number.');
   const flightProblem = checkFlight(flightDate, flightTime, { now: Date.now(), minLeadHours: settings.num('min_lead_hours'), maxAdvanceDays: settings.num('max_advance_days'), isStaff });
   if (flightProblem) throw new HttpError(400, flightProblem);
   if (passengers.some((p) => !Number.isFinite(p.total_bags) || p.total_bags < 0 || p.total_bags > 50)) throw new HttpError(400, 'Bags per passenger must be between 0 and 50.');
@@ -179,7 +180,7 @@ serve('createBooking', async (req) => {
     flight_number: flightNumber,
     flight_date: flightDate,
     scheduled_flight_time: flightTime,
-    contact,
+    contact: contact || null,
     contact_email: contactEmail || null,
     nationality: String(body.nationality || '').trim(),
     total_bags: Math.max(0, Math.trunc(Number(body.total_bags || 0))),

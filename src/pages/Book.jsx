@@ -44,7 +44,7 @@ export default function Book() {
         {!summary.done && (
           <div className="mt-6 mb-7 text-center">
             <h1 className="sora text-[clamp(1.7rem,5vw,2.5rem)] font-extrabold uppercase tracking-[0.04em] leading-tight">Book airport assistance</h1>
-            <p className="text-muted-foreground mt-2 text-sm sm:text-base">{settings.sms_enabled === "true" ? "We will meet you at Kotoka. We confirm your booking by text message and email your receipt." : "We will meet you at Kotoka. Your confirmation and updates are sent to your email."}</p>
+            <p className="text-muted-foreground mt-2 text-sm sm:text-base">{settings.sms_enabled === "true" ? "We will meet you at Kotoka. We send your receipt by email or text message, whichever you give us." : "We will meet you at Kotoka. Your confirmation and updates are sent to your email."}</p>
           </div>
         )}
         <div className={summary.done ? "mt-7" : ""}>

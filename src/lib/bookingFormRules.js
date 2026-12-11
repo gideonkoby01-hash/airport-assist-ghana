@@ -26,7 +26,7 @@ function flightMs(date, time) {
 }
 
 /** @returns {Record<string, string>} one message per field key; empty when the form is fine. Keys: consent, package_code, flight_number, flight_date, scheduled_flight_time, contact, contact_email, passenger_<n>_name. */
-export function validateBooking({ form, passengers, channel, consented, porterService = false, now = Date.now() }) {
+export function validateBooking({ form, passengers, channel, consented, now = Date.now() }) {
   /** @type {Record<string, string>} */
   const errors = {};
   if (!form.package_code) errors.package_code = 'Choose a service package.';
@@ -38,14 +38,18 @@ export function validateBooking({ form, passengers, channel, consented, porterSe
     const at = flightMs(form.flight_date, form.scheduled_flight_time);
     if (at !== null && at < now) errors.scheduled_flight_time = 'That flight time has already passed.';
   }
+  const email = String(form.contact_email ?? '').trim();
+  const phone = String(form.contact ?? '').trim();
   if (channel === 'online') {
-    const email = String(form.contact_email ?? '').trim();
-    // Porter Service Only is confirmed by text message, so its email is optional (but must be valid if given).
-    if (!email && !porterService) errors.contact_email = 'Enter your email address. Your booking details are sent there.';
-    else if (email && !isEmail(email)) errors.contact_email = 'Enter a valid email address, for example name@example.com.';
+    // An online customer gives an email address, a phone number, or both: the receipt goes by each, and at least one is needed.
+    if (email && !isEmail(email)) errors.contact_email = 'Enter a valid email address, for example name@example.com.';
+    if (phone && !isPhone(phone)) errors.contact = 'Enter a phone number with at least 7 digits. Add the country code if it is not a Ghana number.';
+    if (!email && !phone) errors.contact_email = errors.contact = 'Give an email address or a phone number (or both). Your receipt is sent there.';
+  } else if (!phone) {
+    errors.contact = 'Enter a phone or WhatsApp number we can reach you on.';
+  } else if (!isPhone(phone)) {
+    errors.contact = 'Enter a phone number with at least 7 digits. Add the country code if it is not a Ghana number.';
   }
-  if (!String(form.contact).trim()) errors.contact = 'Enter a phone or WhatsApp number we can reach you on.';
-  else if (!isPhone(form.contact)) errors.contact = 'Enter a phone number with at least 7 digits. Add the country code if it is not a Ghana number.';
   passengers.forEach((p, i) => {
     if (!String(p.name).trim()) errors[`passenger_${i}_name`] = `Enter the name of passenger ${i + 1}.`;
   });

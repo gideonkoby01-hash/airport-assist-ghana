@@ -459,9 +459,9 @@ export default function AdminSettings() {
                     <ol className="list-decimal pl-5 space-y-1">
                       <li>In your Hubtel account, make sure SMS is switched on and has credit. Copy the SMS <span className="font-medium text-foreground">client ID and client secret</span> and save them above.</li>
                       <li>Ask Hubtel to approve your <span className="font-medium text-foreground">sender name</span> (up to 11 letters or numbers), then type it in above and save.</li>
-                      <li>Type your own phone number here and press "Send test text". When it arrives, switch on "Text passengers about their booking" and save.</li>
+                      <li>Type your own phone number here and press "Send test text". When it arrives, switch on "Send text messages" and save.</li>
                     </ol>
-                    <p>Passengers are texted at the phone number they gave on the booking, when the booking is received, when a supervisor is assigned (with their name and number), and when the service starts, finishes, is cancelled or missed. Staff are not texted.</p>
+                    <p>Passengers are texted at the phone number they gave on the booking (when they gave one): when the booking is confirmed, when a supervisor is assigned (with their name and number), when the service starts, finishes, is cancelled or missed, and a receipt whenever a payment is recorded. Each porter is texted the moment their job is done. Nobody else is texted.</p>
                   </div>
                 </div>
               )}

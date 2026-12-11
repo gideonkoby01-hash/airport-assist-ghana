@@ -17,8 +17,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ArrowLeft, ArrowRight, Check, Plus, Trash2, Loader2, Users, Plane, PlaneLanding, PlaneTakeoff, CheckCircle2 } from "lucide-react";
 import { validateBooking, todayUtc } from "@/lib/bookingFormRules";
-import { confirmationLine, emailFieldCopy } from "@/lib/bookingNotices";
-import { isPorterService } from "@/lib/services";
+import { confirmationLine, contactCopy } from "@/lib/bookingNotices";
 import { parseBookingPrefill } from "@/lib/bookingPrefill";
 import { AIRLINES, OTHER_AIRLINE, airlineCode, isListedAirline } from "@/lib/airlines";
 import PaymentInformation from "@/components/PaymentInformation";
@@ -155,10 +154,9 @@ export default function BookingForm({ channel = "online", user = undefined, supe
   }, [packages, form.package_code]);
 
   const money = formatFor(selectedPkg);
-  // Every service is confirmed by text message; all but Porter Service Only also email a receipt (so only its email is optional).
-  const porterService = isPorterService(selectedPkg || form.package_code, packages);
+  // The receipt goes by each channel the customer gives (email, phone, or both, at least one), so the form words itself to match.
   const smsOn = settings.sms_enabled === "true";
-  const emailCopy = emailFieldCopy({ porterService, smsOn });
+  const copy = contactCopy({ smsOn, online: channel === "online" });
   // The page shows the choices on its departure board as they are made.
   useEffect(() => {
     if (!onSummary) return;
@@ -182,7 +180,7 @@ export default function BookingForm({ channel = "online", user = undefined, supe
 
   // After a field is left, show its message straight away instead of waiting for the submit button.
   const checkField = (/** @type {string} */ key) => {
-    const found = validateBooking({ form, passengers, channel, consented, porterService })[key];
+    const found = validateBooking({ form, passengers, channel, consented })[key];
     if (found) setErrors((e) => ({ ...e, [key]: found }));
   };
   const fp = (/** @type {string} */ key) => ({
@@ -264,7 +262,7 @@ export default function BookingForm({ channel = "online", user = undefined, supe
 
   // Moves on only when this step's own fields are fine; otherwise shows what to fix and stays.
   const next = () => {
-    const found = validateBooking({ form, passengers, channel, consented, porterService });
+    const found = validateBooking({ form, passengers, channel, consented });
     const mine = Object.fromEntries(Object.entries(found).filter(([k]) => STEP_FIELDS[step](k)));
     const firstKey = Object.keys(mine)[0];
     if (firstKey) {
@@ -295,7 +293,7 @@ export default function BookingForm({ channel = "online", user = undefined, supe
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
-    const found = validateBooking({ form, passengers, channel, consented, porterService });
+    const found = validateBooking({ form, passengers, channel, consented });
     const firstKey = Object.keys(found)[0];
     if (firstKey) {
       setErrors(found);
@@ -380,7 +378,7 @@ export default function BookingForm({ channel = "online", user = undefined, supe
         <div className="text-center">
           <h2 className="serif text-3xl text-foreground">You are booked.</h2>
           <p className="text-muted-foreground mt-2 text-sm">
-            {confirmationLine({ porterService, smsOn, email: created.contact_email || form.contact_email, phone: form.contact })}
+            {confirmationLine({ smsOn, email: created.contact_email || form.contact_email, phone: form.contact })}
           </p>
         </div>
         <BoardingPass
@@ -436,7 +434,7 @@ export default function BookingForm({ channel = "online", user = undefined, supe
         <p className="text-sm text-muted-foreground mt-4">
           {channel === "walk_in"
             ? "It is assigned to you. Record payment and progress from the booking."
-            : confirmationLine({ porterService, smsOn, email: created.contact_email || form.contact_email, phone: form.contact })}
+            : confirmationLine({ smsOn, email: created.contact_email || form.contact_email, phone: form.contact })}
         </p>
         <div className="flex gap-3 justify-center mt-6">
           {channel === "walk_in" && (
@@ -599,22 +597,23 @@ export default function BookingForm({ channel = "online", user = undefined, supe
         <>
       <section className="bg-card rounded-3xl border border-border p-5 sm:p-6 shadow-[0_22px_44px_-32px_hsl(var(--foreground)/0.5)] space-y-4">
           <div>
-            <h3 className="text-base font-semibold text-foreground">Who should we call?</h3>
-            <p className="text-xs text-muted-foreground mt-0.5">Your supervisor uses this number to find you at the airport.</p>
+            <h3 className="text-base font-semibold text-foreground">{copy.title}</h3>
+            <p className="text-xs text-muted-foreground mt-0.5">{copy.intro}</p>
           </div>
           {channel === "online" && (
             <div className="space-y-1.5">
-              <Label htmlFor="bf-contact_email">{emailCopy.label}</Label>
+              <Label htmlFor="bf-contact_email">{copy.emailLabel}</Label>
               <Input {...fp("contact_email")} type="email" inputMode="email" autoComplete="email" value={form.contact_email} onChange={(e) => setField("contact_email", e.target.value)} placeholder="you@example.com" />
               {fieldError("contact_email")}
-              <p className="text-xs text-muted-foreground">{emailCopy.help}</p>
+              <p className="text-xs text-muted-foreground">{copy.emailHelp}</p>
             </div>
           )}
           <div className="grid sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <Label htmlFor="bf-contact">Phone / WhatsApp *</Label>
+              <Label htmlFor="bf-contact">{copy.phoneLabel}</Label>
               <Input {...fp("contact")} type="tel" inputMode="tel" autoComplete="tel" value={form.contact} onChange={(e) => setField("contact", e.target.value)} placeholder="e.g. 024 123 4567" />
               {fieldError("contact")}
+              {copy.phoneHelp && <p className="text-xs text-muted-foreground">{copy.phoneHelp}</p>}
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="bf-nationality">Nationality <span className="text-xs font-normal text-muted-foreground">(optional)</span></Label>

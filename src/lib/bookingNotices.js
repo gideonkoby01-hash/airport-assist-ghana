@@ -1,36 +1,38 @@
-// What the passenger is told about how they hear about their booking. The rule: every service is confirmed by text message to the phone
-// number on the booking, and every service except Porter Service Only also sends a receipt by email (an email address is required).
-// For Porter Service Only the email is optional. Pure functions, tested in bookingNotices.test.mjs.
+// What the passenger is told about how they hear about their booking. The rule: an online customer gives an email address, a phone
+// number, or both, and at least one is needed. The receipt goes by each one given: emailed to the address, texted to the number (when
+// text messages are switched on). Pure functions, tested in bookingNotices.test.mjs.
 
-/** The label and help under the email box. */
-export function emailFieldCopy({ porterService, smsOn }) {
-  if (porterService) {
+/** The heading, the labels and the help for the "how should we reach you" part of the booking form. */
+export function contactCopy({ smsOn, online }) {
+  if (!online) {
     return {
-      label: "Email address (optional)",
-      help: smsOn
-        ? "We text your confirmation to your phone number. Add an email address if you would also like a copy by email."
-        : "Add an email address if you would like your confirmation by email. Otherwise the Airport Assist desk will contact you by phone.",
+      title: "Who should we call?",
+      intro: "Your supervisor uses this number to find you at the airport.",
+      phoneLabel: "Phone / WhatsApp *",
+      phoneHelp: "",
+      emailLabel: "",
+      emailHelp: "",
     };
   }
   return {
-    label: "Email address *",
-    help: smsOn
-      ? "You do not need an account. We email your receipt to this address and text your confirmation, your supervisor's details and any update on your booking to your phone number."
-      : "You do not need an account. We email your confirmation, your supervisor's details and any update on your booking to this address. If you do not receive an email, the Airport Assist desk will contact you by phone.",
+    title: "How should we reach you?",
+    intro: "Give an email address, a phone number, or both. We send your receipt to each one you give, and you need at least one.",
+    phoneLabel: "Phone / WhatsApp (optional)",
+    phoneHelp: smsOn
+      ? "Your receipt and updates are texted to this number, and your supervisor can call it to find you at the airport."
+      : "Your supervisor can call this number to find you at the airport.",
+    emailLabel: "Email address (optional)",
+    emailHelp: "You do not need an account. Your receipt and updates on your booking are emailed here.",
   };
 }
 
-/** The sentence on the confirmation screen saying where the confirmation went. */
-export function confirmationLine({ porterService, smsOn, email, phone }) {
+/** The sentence on the confirmation screen saying where the receipt went. */
+export function confirmationLine({ smsOn, email, phone }) {
   const mail = String(email || "").trim();
   const tel = String(phone || "").trim();
-  if (porterService) {
-    if (smsOn) return mail ? `We are texting your confirmation to ${tel} and emailing a copy to ${mail}. Keep your reference.` : `We are texting your confirmation to ${tel}. Keep your reference.`;
-    return mail
-      ? `We are emailing your confirmation to ${mail}. Keep your reference. If you do not receive it, the Airport Assist desk will contact you by phone.`
-      : `Your booking is confirmed. Keep your reference. The Airport Assist desk will contact you on ${tel}.`;
-  }
-  return smsOn
-    ? `We are emailing your receipt to ${mail} and texting your confirmation to ${tel}. You will be told by email and text when a supervisor is assigned, and if the status or a payment changes. Keep your reference.`
-    : `We are emailing your confirmation to ${mail}. You will get another email when a supervisor is assigned, and if the status or a payment changes. Keep your reference. If you do not receive an email, the Airport Assist desk will contact you by phone.`;
+  const texting = smsOn && tel;
+  if (mail && texting) return `We are emailing your receipt to ${mail} and texting your confirmation to ${tel}. You will be told by email and text when a supervisor is assigned, and if the status or a payment changes. Keep your reference.`;
+  if (mail) return `We are emailing your receipt to ${mail}. You will get another email when a supervisor is assigned, and if the status or a payment changes. Keep your reference.${tel ? ` The Airport Assist desk can reach you on ${tel}.` : ""}`;
+  if (texting) return `We are texting your confirmation to ${tel}. You will be texted when a supervisor is assigned, and if the status or a payment changes. Keep your reference.`;
+  return `Your booking is confirmed. Keep your reference. The Airport Assist desk will contact you${tel ? ` on ${tel}` : ""}.`;
 }

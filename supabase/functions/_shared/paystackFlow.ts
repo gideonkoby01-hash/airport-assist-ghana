@@ -1,6 +1,7 @@
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
 import { recipientsByRole } from './auth.ts';
 import { emailBookingPassenger } from './notify.ts';
+import { smsBookingPassenger, smsPaymentReceipt } from './sms.ts';
 import { recordCharge, type PaystackCharge, type RecordResult } from './paystack.ts';
 
 const ghs = (n: unknown) => `GHS ${Number(n).toFixed(2)}`;
@@ -55,6 +56,10 @@ export async function settleCharge(admin: SupabaseClient, charge: PaystackCharge
             headline: 'We have received your payment.', message: 'Thank you. This is your receipt for your online payment.',
             amount_line: ghs(result.amount), method_line: result.method === 'mobile_money' ? 'Mobile money (online)' : 'Card (online)', balance_line: ghs(booking.outstanding_balance),
           },
+        });
+        await smsBookingPassenger(admin, booking, {
+          eventKey: `sms_payment:${booking.id}:${booking.amount_collected}`,
+          build: (company) => smsPaymentReceipt(booking, company, result.amount ?? 0, result.method ?? 'card'),
         });
       }
     } catch (e) {

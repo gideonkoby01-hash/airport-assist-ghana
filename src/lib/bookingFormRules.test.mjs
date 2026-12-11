@@ -32,13 +32,19 @@ test('phone numbers follow the server rule', () => {
 test('today is read as a UTC date', () => {
   assert.equal(todayUtc(now), '2026-11-15');
 });
-test('an online booking needs an email address; a desk booking does not', () => {
-  assert.ok(validateBooking({ ...good, form: { ...good.form, contact_email: '' } }).contact_email);
+test('an online booking needs an email address or a phone number, or both; a desk booking needs the phone number', () => {
+  // either one is enough
+  assert.deepEqual(validateBooking({ ...good, form: { ...good.form, contact_email: '' } }), {});
+  assert.deepEqual(validateBooking({ ...good, form: { ...good.form, contact: '' } }), {});
+  // neither is refused, on both boxes
+  const none = validateBooking({ ...good, form: { ...good.form, contact: '', contact_email: '' } });
+  assert.ok(none.contact_email && none.contact);
+  // what is given must still be valid
   assert.ok(validateBooking({ ...good, form: { ...good.form, contact_email: 'not an email' } }).contact_email);
+  assert.ok(validateBooking({ ...good, form: { ...good.form, contact: 'abc', contact_email: '' } }).contact);
+  // the desk always takes the customer's phone number
+  assert.ok(validateBooking({ ...good, channel: 'walk_in', consented: false, form: { ...good.form, contact: '', contact_email: '' } }).contact);
   assert.equal(validateBooking({ ...good, channel: 'walk_in', consented: false, form: { ...good.form, contact_email: '' } }).contact_email, undefined);
-  // Porter Service Only is confirmed by text, so its email is optional, but a wrong one is still refused
-  assert.equal(validateBooking({ ...good, porterService: true, form: { ...good.form, contact_email: '' } }).contact_email, undefined);
-  assert.ok(validateBooking({ ...good, porterService: true, form: { ...good.form, contact_email: 'not an email' } }).contact_email);
   assert.ok(isEmail('name@example.com'));
   assert.ok(!isEmail('name@example'));
   assert.ok(!isEmail(''));
