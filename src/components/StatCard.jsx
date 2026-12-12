@@ -1,5 +1,6 @@
 import React from "react";
 import { cn } from "@/lib/utils";
+import { figureUnits } from "@/lib/figureFit";
 
 // A figure and what it means. The figure is the point of the tile: set large and condensed in the display face (like a departures
 // board), with the label above it and the currency as a quiet prefix. The lead tile (accent) is filled with the theme's light green so
@@ -28,8 +29,8 @@ export default function StatCard({ label, value, sub = undefined, icon: Icon, ac
         {Icon && <Icon className={cn("w-3.5 h-3.5 shrink-0 mt-[0.2em]", accent ? "text-accent-foreground" : "text-brand")} aria-hidden="true" />}
         <span className="leading-snug">{label}</span>
       </p>
-      <div className="min-w-0">
-        <p className={cn("figure whitespace-nowrap text-[clamp(1.6rem,2.4vw+0.6rem,2.35rem)]", accent ? "text-accent-foreground" : "text-foreground")}><Figure value={value} /></p>
+      <div className="min-w-0 figure-box">
+        <p style={{ "--fig-units": figureUnits(value) }} className={cn("figure figure-fit whitespace-nowrap", accent ? "text-accent-foreground" : "text-foreground")}><Figure value={value} /></p>
         {sub && <p className={cn("text-xs mt-2.5", accent ? "text-accent-foreground/75" : "text-muted-foreground")}>{sub}</p>}
       </div>
     </div>

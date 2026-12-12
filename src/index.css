@@ -153,6 +153,10 @@
   }
   .app-shell h1, .app-shell h2, .app-shell h3 { font-family: var(--font-heading); letter-spacing: -0.012em; }
   .font-display { font-family: var(--font-display); }
+  /* A big number that always fits its tile: --fig-units is roughly how wide the text is in ems, and the size is the tile's width divided by it
+     (never more than --fig-max). Used with .figure-box around it, which makes the tile the thing the width is measured against. */
+  .figure-box { container-type: inline-size; }
+  .figure-fit { font-size: min(var(--fig-max, 2.35rem), calc(100cqw / var(--fig-units, 4))); }
   .figure { font-family: var(--font-display); font-weight: 700; font-stretch: 82%; font-variant-numeric: tabular-nums lining-nums; letter-spacing: -0.02em; line-height: 1; }
   .app-shell .rounded-2xl, .app-shell .rounded-3xl { border-radius: 0.75rem; }
   .app-shell .rounded-xl { border-radius: 0.625rem; }
