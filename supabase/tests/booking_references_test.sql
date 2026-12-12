@@ -17,18 +17,18 @@ begin
 end $$;
 
 set local role service_role;
-select pg_temp.check_that('the first reference is the date and 001', public.next_booking_reference() = 'AAG-' || to_char(now() at time zone 'utc', 'YYMMDD') || '-001');
-select pg_temp.check_that('the next ends in 002', public.next_booking_reference() like '%-002');
-select pg_temp.check_that('and 003', public.next_booking_reference() like '%-003');
+select pg_temp.check_that('the first reference is AAG-001', public.next_booking_reference() = 'AAG-001');
+select pg_temp.check_that('the next ends in 002', public.next_booking_reference() = 'AAG-002');
+select pg_temp.check_that('and 003', public.next_booking_reference() = 'AAG-003');
 reset role;
--- the number does not start again on a new day: only the date part changes
+-- one running count, no date part
 select setval('public.booking_reference_seq', 16);
 set local role service_role;
-select pg_temp.check_that('after 016 comes 017, whatever the day', public.next_booking_reference() like '%-017');
+select pg_temp.check_that('after 016 comes 017, one running count', public.next_booking_reference() = 'AAG-017');
 reset role;
 select setval('public.booking_reference_seq', 999);
 set local role service_role;
-select pg_temp.check_that('numbers past 999 simply get longer', public.next_booking_reference() like '%-1000');
+select pg_temp.check_that('numbers past 999 simply get longer', public.next_booking_reference() = 'AAG-1000');
 reset role;
 
 set local role authenticated;

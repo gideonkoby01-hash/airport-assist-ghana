@@ -20,7 +20,7 @@ export function invoiceVariables(booking: Record<string, any>, method: string, n
   const balance = Number(booking.outstanding_balance) || 0;
   const name = String(booking.passengers?.[0]?.name || '').trim();
   return {
-    // The invoice number is the booking reference (AAG-261211-001): one number for the booking and its invoice.
+    // The invoice number is the booking reference (AAG-001): one number for the booking and its invoice.
     invoice_number: String(booking.reference || ''),
     invoice_date: now.toLocaleDateString('en-GB', { timeZone: 'Africa/Accra', day: 'numeric', month: 'long', year: 'numeric' }),
     bill_to: name || 'Customer',
