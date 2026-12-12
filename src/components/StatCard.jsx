@@ -30,7 +30,7 @@ export default function StatCard({ label, value, sub = undefined, icon: Icon, ac
         <span className="leading-snug">{label}</span>
       </p>
       <div className="min-w-0 figure-box">
-        <p style={{ "--fig-units": figureUnits(value) }} className={cn("figure figure-fit whitespace-nowrap", accent ? "text-accent-foreground" : "text-foreground")}><Figure value={value} /></p>
+        <p style={/** @type {React.CSSProperties} */ ({ "--fig-units": figureUnits(value) })} className={cn("figure figure-fit whitespace-nowrap", accent ? "text-accent-foreground" : "text-foreground")}><Figure value={value} /></p>
         {sub && <p className={cn("text-xs mt-2.5", accent ? "text-accent-foreground/75" : "text-muted-foreground")}>{sub}</p>}
       </div>
     </div>
