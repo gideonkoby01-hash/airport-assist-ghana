@@ -168,7 +168,7 @@ serve('createBooking', async (req) => {
   const finalTotal = discountAmounts ? discountAmounts.final_total : gross;
 
   const payload: Record<string, unknown> = {
-    reference: makeReference(),
+    reference: await makeReference(admin),
     package_code: pkg.code,
     package_name: pkg.name,
     price_per_passenger: Number(pkg.price),
@@ -233,7 +233,7 @@ serve('createBooking', async (req) => {
       const first = await existingBooking();
       if (first) return json({ booking: view(first), duplicate: true });
     }
-    payload.reference = makeReference();
+    payload.reference = await makeReference(admin);
   }
   if (!booking) { await release(); throw new HttpError(500, 'Could not create the booking. Please try again.'); }
 

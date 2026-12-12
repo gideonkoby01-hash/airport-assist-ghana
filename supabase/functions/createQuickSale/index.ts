@@ -80,7 +80,7 @@ serve('createQuickSale', async (req) => {
   const commission = settings.num('porter_commission_per_passenger');
   for (let attempt = 0; attempt < 5; attempt++) {
     const { data, error } = await admin.rpc('create_quick_sale', {
-      p_user_id: user.id, p_user_name: user.full_name || user.email || '', p_reference: makeReference(),
+      p_user_id: user.id, p_user_name: user.full_name || user.email || '', p_reference: await makeReference(admin),
       p_package_code: String(body.package_code || ''), p_count: Math.trunc(Number(body.count)), p_direction: String(body.direction || ''),
       p_name: String(body.name || '').trim().slice(0, 120), p_phone: phone,
       p_override_amount: override, p_override_reason: String(body.override_reason || '').trim().slice(0, 200), p_method: method,
