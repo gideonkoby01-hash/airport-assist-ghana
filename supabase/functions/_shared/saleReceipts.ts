@@ -12,7 +12,7 @@ const ghs = (n: unknown) => `GHS ${(Number(n) || 0).toFixed(2)}`;
 const METHOD_LABELS: Record<string, string> = { cash: 'Cash', mobile_money: 'Mobile money', card: 'Card', corporate_account: 'Corporate account' };
 
 /** The figures on the invoice email, worked out from the booking as it stands after the payment. */
-export function invoiceVariables(booking: Record<string, any>, method: string, now: Date = new Date(), invoiceNumber?: string): Record<string, string> {
+export function invoiceVariables(booking: Record<string, any>, method: string, now: Date = new Date()): Record<string, string> {
   const total = Number(booking.total_value) || 0;
   const gross = Number(booking.original_total) || total;
   const discount = Math.max(0, gross - total);
@@ -20,7 +20,8 @@ export function invoiceVariables(booking: Record<string, any>, method: string, n
   const balance = Number(booking.outstanding_balance) || 0;
   const name = String(booking.passengers?.[0]?.name || '').trim();
   return {
-    invoice_number: invoiceNumber || String(booking.invoice_number || booking.reference || ''),
+    // The invoice number is the booking reference (AAG-261211-001): one number for the booking and its invoice.
+    invoice_number: String(booking.reference || ''),
     invoice_date: now.toLocaleDateString('en-GB', { timeZone: 'Africa/Accra', day: 'numeric', month: 'long', year: 'numeric' }),
     bill_to: name || 'Customer',
     status_line: balance <= 0 ? 'Paid in full' : paid > 0 ? 'Part paid' : 'Payment due',
@@ -52,13 +53,8 @@ export async function sendSaleReceipts(
 
   const email = String(opts.email ?? '').trim();
   if (!email) return { kind: 'invoice_and_text', email: 'no_email_given', sms };
-  // The invoice number: AAG-001, AAG-002 and so on, given once per booking. If the number cannot be given (for example the database
-  // update has not been applied yet), the booking reference stands in, so the customer still gets their invoice.
-  const given = await admin.rpc('assign_invoice_number', { p_booking_id: booking.id });
-  if (given.error) console.error('sendSaleReceipts: invoice number not assigned:', given.error.message);
-  const invoiceNumber = typeof given.data === 'string' && given.data ? given.data : String(booking.reference || '');
   const result = await emailBookingPassenger(admin, { ...booking, contact_email: email }, {
-    eventKey: `invoice:${booking.id}`, templateName: 'Invoice', variables: invoiceVariables(booking, opts.method, new Date(), invoiceNumber),
+    eventKey: `invoice:${booking.id}`, templateName: 'Invoice', variables: invoiceVariables(booking, opts.method),
   }).then((r) => r.status).catch((e) => { console.error('sendSaleReceipts: invoice failed:', e instanceof Error ? e.message : e); return 'failed'; });
   return { kind: 'invoice_and_text', email: result, sms };
 }

@@ -45,7 +45,6 @@
             <tr><td style="padding:11px 0;border-bottom:1px solid #e5e7eb;color:#5a697c;font-size:13px;width:42%;vertical-align:top">Invoice number</td><td style="padding:11px 0;border-bottom:1px solid #e5e7eb;text-align:right;font-size:14px;font-weight:700;color:#0b213c;vertical-align:top">{{invoice_number}}</td></tr>
             <tr><td style="padding:11px 0;border-bottom:1px solid #e5e7eb;color:#5a697c;font-size:13px;width:42%;vertical-align:top">Date</td><td style="padding:11px 0;border-bottom:1px solid #e5e7eb;text-align:right;font-size:14px;font-weight:700;color:#0b213c;vertical-align:top">{{invoice_date}}</td></tr>
             <tr><td style="padding:11px 0;border-bottom:1px solid #e5e7eb;color:#5a697c;font-size:13px;width:42%;vertical-align:top">Billed to</td><td style="padding:11px 0;border-bottom:1px solid #e5e7eb;text-align:right;font-size:14px;font-weight:700;color:#0b213c;vertical-align:top">{{bill_to}}</td></tr>
-            <tr><td style="padding:11px 0;border-bottom:1px solid #e5e7eb;color:#5a697c;font-size:13px;width:42%;vertical-align:top">Booking reference</td><td style="padding:11px 0;border-bottom:1px solid #e5e7eb;text-align:right;font-size:14px;font-weight:700;color:#0b213c;vertical-align:top">{{reference}}</td></tr>
           </mj-table>
         </mj-column>
       </mj-section>
@@ -69,7 +68,7 @@
       <mj-section background-color="#0b213c" padding="22px 20px 24px" border-radius="0 0 8px 8px">
         <mj-column>
           <mj-text mj-class="h" align="center" font-size="16px" color="#ffffff" padding="0 0 6px">Airport Assist Ghana</mj-text>
-          <mj-text align="center" font-size="12px" line-height="1.7" color="#ffffff" padding="0">This invoice was sent about booking {{reference}}. If you did not buy this service, please contact Airport Assist Ghana.</mj-text>
+          <mj-text align="center" font-size="12px" line-height="1.7" color="#ffffff" padding="0">This invoice was sent about booking {{invoice_number}}. If you did not buy this service, please contact Airport Assist Ghana.</mj-text>
         </mj-column>
       </mj-section>
     </mj-wrapper>
