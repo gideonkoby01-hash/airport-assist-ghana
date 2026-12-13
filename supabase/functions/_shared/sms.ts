@@ -204,11 +204,33 @@ export function smsStatus(status: string, b: Record<string, any>, company: strin
 const ghs = (n: unknown) => `GHS ${(Number(n) || 0).toFixed(2)}`;
 const METHODS: Record<string, string> = { cash: 'cash', mobile_money: 'mobile money', card: 'card', corporate_account: 'corporate account' };
 
-/** The text receipt for a payment: how much, how it was paid, and what is still owed. */
+/** "GHS 100" for a whole amount, "GHS 100.50" otherwise (the payment text is kept short and plain). */
+const ghsShort = (n: unknown) => {
+  const v = Number(n) || 0;
+  return `GHS ${Number.isInteger(v) ? v : v.toFixed(2)}`;
+};
+const METHOD_WORDS: Record<string, string> = { cash: 'Cash', mobile_money: 'Mobile money', card: 'Card', corporate_account: 'Corporate account' };
+/** dd/mm/yy in Ghana time (Africa/Accra is GMT), for example 13/12/26. */
+export const smsDate = (when: unknown): string => {
+  const d = when ? new Date(String(when)) : new Date();
+  const ok = Number.isNaN(d.getTime()) ? new Date() : d;
+  return ok.toLocaleDateString('en-GB', { timeZone: 'Africa/Accra', day: '2-digit', month: '2-digit', year: '2-digit' });
+};
+/** The company name as a registered company: "Airport Assist Ghana" becomes "Airport Assist Ghana Ltd". */
+export const companyLtd = (company: string): string => {
+  const name = clean(company) || 'Airport Assist Ghana';
+  return /\b(ltd|limited)\.?$/i.test(name) ? name : `${name} Ltd`;
+};
+
+/**
+ * The text receipt for a payment, in this order:
+ * "[Payment method] payment of [Amount] received by [Company] Ltd. Your booking [Reference] was made on [dd/mm/yy], for [Service].
+ *  Thank you for using our services."
+ */
 export function smsPaymentReceipt(b: Record<string, any>, company: string, amount: number, method: string): string {
-  const left = Number(b.outstanding_balance) || 0;
-  const how = METHODS[method] ? ` by ${METHODS[method]}` : '';
-  return `${company}: receipt for booking ${clean(b.reference)}. ${ghs(amount)} received${how}. ${left > 0 ? `Balance still due: ${ghs(left)}.` : 'Paid in full. Thank you.'}`;
+  const service = clean(b.package_name) || 'your service';
+  const kind = METHOD_WORDS[method] ? `${METHOD_WORDS[method]} payment` : 'Payment';
+  return `${kind} of ${ghsShort(amount)} received by ${companyLtd(company)}. Your booking ${clean(b.reference)} was made on ${smsDate(b.created_date)}, for ${service}. Thank you for using our services.`;
 }
 
 /** What a porter is told the moment a job is done: it is complete, and what it earned them. */

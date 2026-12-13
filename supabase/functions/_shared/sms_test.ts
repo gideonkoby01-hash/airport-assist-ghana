@@ -94,7 +94,7 @@ Deno.test('text message settings: off by default, a sender name is checked, and 
 
 // ---- who is texted what: a small in-memory stand-in for the database, with text messages on and no Hubtel keys saved ----
 import { clearConfigCache } from './config.ts';
-import { smsBookingPassenger, smsPaymentReceipt, smsPorter, smsPorterJobDone } from './sms.ts';
+import { companyLtd, smsBookingPassenger, smsDate, smsPaymentReceipt, smsPorter, smsPorterJobDone } from './sms.ts';
 
 function fakeDb({ smsOn = true, porterTexts = true, porters = [] as Record<string, any>[] } = {}) {
   const sent: Record<string, any>[] = [];
@@ -127,8 +127,17 @@ function fakeDb({ smsOn = true, porterTexts = true, porters = [] as Record<strin
 const done = { reference: 'AAG-77', outstanding_balance: 0 };
 
 Deno.test('the texts for a receipt and a finished job', () => {
-  assertEquals(smsPaymentReceipt({ reference: 'AAG-77', outstanding_balance: 0 }, 'AAG', 700, 'cash'), 'AAG: receipt for booking AAG-77. GHS 700.00 received by cash. Paid in full. Thank you.');
-  assertEquals(smsPaymentReceipt({ reference: 'AAG-77', outstanding_balance: 100 }, 'AAG', 600, 'mobile_money'), 'AAG: receipt for booking AAG-77. GHS 600.00 received by mobile money. Balance still due: GHS 100.00.');
+  // The wording the business asked for, in its exact order.
+  assertEquals(
+    smsPaymentReceipt({ reference: 'AAG-003', package_name: 'Porter Service', created_date: '2026-12-13T09:30:00Z' }, 'Airport Assist Ghana', 100, 'cash'),
+    'Cash payment of GHS 100 received by Airport Assist Ghana Ltd. Your booking AAG-003 was made on 13/12/26, for Porter Service. Thank you for using our services.',
+  );
+  assertEquals(
+    smsPaymentReceipt({ reference: 'AAG-1000', package_name: 'Full Departure Assist', created_date: '2026-01-05T23:59:00Z' }, 'Airport Assist Ghana Ltd', 850.5, 'mobile_money'),
+    'Mobile money payment of GHS 850.50 received by Airport Assist Ghana Ltd. Your booking AAG-1000 was made on 05/01/26, for Full Departure Assist. Thank you for using our services.',
+  );
+  assertEquals(smsDate('2026-12-13T00:10:00Z'), '13/12/26');
+  assertEquals(companyLtd('Airport Assist Ghana Limited'), 'Airport Assist Ghana Limited');
   assertEquals(smsPorterJobDone(done, 'AAG', { passengers_handled: 2, commission: 60 }), 'AAG: job AAG-77 is done. You handled 2 passengers. You earned GHS 60.00. Thank you.');
   assertEquals(smsPorterJobDone(done, 'AAG', { passengers_handled: 1, commission: 30 }), 'AAG: job AAG-77 is done. You handled 1 passenger. You earned GHS 30.00. Thank you.');
   assertEquals(smsPorterJobDone(done, 'AAG', {}), 'AAG: job AAG-77 is done. Thank you.');
