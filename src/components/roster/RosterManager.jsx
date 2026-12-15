@@ -297,7 +297,7 @@ export default function RosterManager({ canManage = false, highlightPerson = nul
             </div>
           )}
 
-          <div className="overflow-x-auto rounded-2xl border border-border bg-white p-4 text-black" tabIndex={0} aria-label={`${KINDS[kind]} roster for ${monthTitle(month)}`}>
+          <div className="overflow-x-auto rounded-2xl border border-border bg-white p-2 sm:p-4 text-black" tabIndex={0} aria-label={`${KINDS[kind]} roster for ${monthTitle(month)}`}>
             <style>{sheetCss()}</style>
             <div dangerouslySetInnerHTML={{ __html: sheetHtml(sheet, { screen: true, today: todayUtc() }) }} />
           </div>
