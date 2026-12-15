@@ -163,7 +163,29 @@ export function sheetCss() {
 .roster.screen .cd.n{background:#c7d2fe;color:#312e81}
 .roster.screen .cd.o{color:rgba(0,0,0,.42);font-weight:400}
 .roster.screen tr.today td{outline:2px solid #0b213c;outline-offset:-2px;font-weight:700}
-.roster.screen tr.today td.n::after{content:" \\2190";color:#0b213c}`;
+.roster.screen tr.today td.n::after{content:" \\2190";color:#0b213c}
+.roster .wd-s,.roster .lb-s{display:none}
+/* Phones: the table keeps a readable width and slides sideways, with the date and weekday staying put at the left. */
+@media screen and (max-width:640px){
+.roster.screen{font-size:13px}
+.roster.screen .sheet-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.roster.screen table{width:580px;min-width:580px}
+.roster.screen col:nth-child(1){width:80px!important}
+.roster.screen col:nth-child(2){width:54px!important}
+.roster.screen col:nth-child(n+3){width:111px!important}
+.roster.screen table{border-collapse:separate;border-spacing:0;border-width:1.5px 0 0 1.5px}
+.roster.screen th,.roster.screen td{padding:3px 4px;overflow-wrap:anywhere;border-width:0 1px 1px 0}
+.roster.screen thead th{font-size:11px}
+.roster.screen th small{font-size:12px}
+.roster .wd-l,.roster .lb-l{display:none}
+.roster .wd-s,.roster .lb-s{display:inline}
+.roster.screen td.n,.roster.screen td.w,.roster.screen thead th:nth-child(-n+2){position:sticky;z-index:1;background:#fff}
+.roster.screen tr.s td.n,.roster.screen tr.s td.w{background:var(--shade)}
+.roster.screen tr.next td.n,.roster.screen tr.next td.w{background:var(--shade)}
+.roster.screen td.n,.roster.screen thead th:nth-child(1){left:0}
+.roster.screen td.w,.roster.screen thead th:nth-child(2){left:80px;box-shadow:2px 0 3px -1px rgba(0,0,0,.25)}
+.roster.screen tr.today td.n,.roster.screen tr.today td.w{outline-offset:-2px}
+}`;
 }
 
 /** The sheet as an HTML fragment (the table and its title), the same markup on screen and on paper. */
@@ -173,12 +195,12 @@ export function sheetHtml(sheet, opts = {}) {
   const body = sheet.rows.map((r) => {
     const cells = r.cells.map((c) => `<td class="c${c.head ? " hs" : ""}"><span class="cd ${c.code.toLowerCase()}">${esc(c.code)}</span>${c.head ? '<span class="h">H. SUP</span>' : ""}</td>`).join("");
     const classes = [r.shaded ? "s" : "", opts.today && r.date === opts.today ? "today" : ""].filter(Boolean).join(" ");
-    return `<tr${classes ? ` class="${classes}"` : ""}><td class="n">${ordinal(r.day).replace(/(st|nd|rd|th)$/, "<sup>$1</sup>")}</td><td class="w">${esc(r.weekdayName)}</td>${cells}</tr>`;
+    return `<tr${classes ? ` class="${classes}"` : ""}><td class="n">${ordinal(r.day).replace(/(st|nd|rd|th)$/, "<sup>$1</sup>")}</td><td class="w"><span class="wd-l">${esc(r.weekdayName)}</span><span class="wd-s">${esc(r.weekdayName.slice(0, 3))}</span></td>${cells}</tr>`;
   }).join("");
   return `<div class="roster${opts.screen ? " screen" : ""}" style="--shade:${shade}"><h2>${esc(sheet.title)}</h2>
-<table><colgroup><col style="width:12%"><col style="width:19%"><col style="width:17.25%"><col style="width:17.25%"><col style="width:17.25%"><col style="width:17.25%"></colgroup>
-<thead><tr><th>${esc(sheet.monthName)}:</th><th>12H SHIFT REPRESENTATION</th>${head}</tr></thead><tbody>${body}
-<tr class="next"><td colspan="6">${esc(sheet.nextMonthName)}:</td></tr></tbody></table>
+<div class="sheet-scroll"><table><colgroup><col style="width:12%"><col style="width:19%"><col style="width:17.25%"><col style="width:17.25%"><col style="width:17.25%"><col style="width:17.25%"></colgroup>
+<thead><tr><th>${esc(sheet.monthName)}:</th><th><span class="lb-l">12H SHIFT REPRESENTATION</span><span class="lb-s">DAY</span></th>${head}</tr></thead><tbody>${body}
+<tr class="next"><td colspan="6">${esc(sheet.nextMonthName)}:</td></tr></tbody></table></div>
 <p class="legend">M = morning shift · N = night shift · O = off${sheet.kind === "supervisor" ? " · H. SUP = head supervisor" : ""}</p></div>`;
 }
 
