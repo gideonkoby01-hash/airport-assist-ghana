@@ -35,7 +35,7 @@ function SupervisorInner() {
   const [searchParams] = useSearchParams();
   // An old link to a tab that no longer exists (the walk-in booking page) opens the assigned bookings instead of a blank page.
   const requestedTab = searchParams.get("tab");
-  const tab = ["assigned", "quick", "notifications", "report", "roster", "profile"].includes(requestedTab) ? requestedTab : "assigned";
+  const tab = ["assigned", "quick", "notifications", "performance", "report", "roster", "profile"].includes(requestedTab) ? requestedTab : "assigned";
   const [, setUnreadCount] = useState(0);
 
 
@@ -83,9 +83,7 @@ function SupervisorInner() {
     api.entities.Booking.count({ assigned_supervisor_id: user.id, status: { $in: LIVE_STATUSES }, flight_date: today })
       .then(setTodayCount)
       .catch(() => {});
-  const [performanceKey, setPerformanceKey] = useState(0);
   const load = async () => {
-    setPerformanceKey((k) => k + 1);
     await paged.reload();
     await loadTotals();
     await loadToday();
@@ -115,7 +113,6 @@ function SupervisorInner() {
             <StatCard label="Collected" value={formatGHS(collected)} icon={Wallet} />
             <StatCard label="Outstanding" value={formatGHS(outstanding)} icon={Wallet} />
           </div>
-          <MyPerformance refreshKey={performanceKey} />
           <div className="flex flex-col sm:flex-row gap-3 sm:items-center justify-between">
             <div className="flex gap-2 flex-wrap" role="group" aria-label="Show bookings">
               {[["today", "Today"], ["active", "All open"], ["closed", "Closed"], ["all", "Everything"]].map(([key, label]) => (
@@ -156,6 +153,7 @@ function SupervisorInner() {
       {tab === "quick" && <QuickSaleForm onRecorded={load} />}
 
       {tab === "notifications" && <SupervisorNotifications userId={user.id} onUnreadChange={setUnreadCount} />}
+      {tab === "performance" && <MyPerformance />}
       {tab === "report" && <ShiftReportForm supervisor={user} />}
       {tab === "roster" && <RosterManager highlightPerson={user.id} />}
 
