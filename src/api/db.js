@@ -276,6 +276,15 @@ const porterPay = {
   },
 };
 
+// A supervisor's own numbers, one row per day (passengers sold to, meet and assist served, commission). Only ever their own.
+const supervisorStats = {
+  async mine(/** @type {string} */ from, /** @type {string} */ to) {
+    const { data, error } = await supabase.rpc('supervisor_my_stats', { p_from: from, p_to: to });
+    if (error) fail(error);
+    return data || [];
+  },
+};
+
 // Supervisor commissions marked in a date range (admin and management).
 const commissions = {
   async list(/** @type {string | null} */ from, /** @type {string | null} */ to) {
@@ -527,4 +536,4 @@ const roles = {
 
 // Loosely typed on purpose: rows are plain objects whose shape is defined by the database.
 /** @type {any} */
-export const api = { entities, functions, storage, settings, profile, crm, porterPay, commissions, finance, books, team, roles, payments, rosters };
+export const api = { entities, functions, storage, settings, profile, crm, porterPay, supervisorStats, commissions, finance, books, team, roles, payments, rosters };
