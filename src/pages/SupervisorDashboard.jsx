@@ -13,6 +13,7 @@ import ShiftReportForm from "@/components/ShiftReportForm";
 import SupervisorNotifications from "@/components/SupervisorNotifications";
 import SupervisorProfileForm from "@/components/supervisor/SupervisorProfileForm";
 import MyProfileSummary from "@/components/supervisor/MyProfileSummary";
+import MyPerformance from "@/components/supervisor/MyPerformance";
 import StatCard from "@/components/StatCard";
 import { formatGHS } from "@/lib/packages";
 import { supervisorView, LIVE_STATUSES, needsPorter } from "@/lib/bookingRules";
@@ -82,7 +83,9 @@ function SupervisorInner() {
     api.entities.Booking.count({ assigned_supervisor_id: user.id, status: { $in: LIVE_STATUSES }, flight_date: today })
       .then(setTodayCount)
       .catch(() => {});
+  const [performanceKey, setPerformanceKey] = useState(0);
   const load = async () => {
+    setPerformanceKey((k) => k + 1);
     await paged.reload();
     await loadTotals();
     await loadToday();
@@ -112,6 +115,7 @@ function SupervisorInner() {
             <StatCard label="Collected" value={formatGHS(collected)} icon={Wallet} />
             <StatCard label="Outstanding" value={formatGHS(outstanding)} icon={Wallet} />
           </div>
+          <MyPerformance refreshKey={performanceKey} />
           <div className="flex flex-col sm:flex-row gap-3 sm:items-center justify-between">
             <div className="flex gap-2 flex-wrap" role="group" aria-label="Show bookings">
               {[["today", "Today"], ["active", "All open"], ["closed", "Closed"], ["all", "Everything"]].map(([key, label]) => (
