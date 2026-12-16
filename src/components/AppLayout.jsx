@@ -22,6 +22,7 @@ const NAV = {
     { heading: "Today", items: [
       { label: "Assigned bookings", to: "/supervisor", tab: null, icon: ClipboardList, primary: true },
       { label: "Notifications", to: "/supervisor", tab: "notifications", icon: Bell, primary: true },
+      { label: "My performance", to: "/supervisor", tab: "performance", icon: BarChart3, primary: true },
     ] },
     { heading: "At the desk", items: [
       { label: "Sales", to: "/supervisor", tab: "quick", icon: Zap, primary: true },

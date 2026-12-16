@@ -20,7 +20,7 @@ const dayLabel = (iso) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB
 
 // A supervisor's own numbers: passengers they sold to, meet and assist they served and the commission they earned, for today, this
 // week (Monday to Sunday) and this month, with the last 14 days underneath. It only ever shows the signed-in supervisor's own figures.
-export default function MyPerformance({ refreshKey = 0 }) {
+export default function MyPerformance() {
   const today = todayUtc();
   const [rows, setRows] = useState(null);
   const [error, setError] = useState("");
@@ -41,7 +41,7 @@ export default function MyPerformance({ refreshKey = 0 }) {
 
   useEffect(() => {
     load();
-  }, [load, refreshKey]);
+  }, [load]);
 
   const s = useMemo(() => summarise(rows, today), [rows, today]);
   const m = METRICS.find((x) => x.key === metric) || METRICS[0];
