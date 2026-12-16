@@ -20,7 +20,7 @@ import { cn } from "@/lib/utils";
 const NAV = {
   supervisor: [
     { heading: "Today", items: [
-      { label: "Assigned bookings", to: "/supervisor", tab: null, icon: ClipboardList, primary: true },
+      { label: "Dashboard", to: "/supervisor", tab: null, icon: LayoutDashboard, primary: true },
       { label: "Notifications", to: "/supervisor", tab: "notifications", icon: Bell, primary: true },
       { label: "My performance", to: "/supervisor", tab: "performance", icon: BarChart3, primary: true },
     ] },
@@ -274,7 +274,7 @@ export default function AppLayout({ children }) {
                     <Icon className="w-5 h-5" aria-hidden="true" />
                     {item.label === "Notifications" && unread > 0 && <span className="absolute top-0 right-2 w-2 h-2 rounded-full bg-primary" aria-hidden="true" />}
                   </span>
-                  <span className="truncate max-w-full px-1">{item.label.replace("Assigned bookings", "Assigned").replace("Book a service", "Book").replace("Staff accounts", "Staff").replace("All bookings", "Bookings")}</span>
+                  <span className="truncate max-w-full px-1">{item.label.replace("Book a service", "Book").replace("Staff accounts", "Staff").replace("All bookings", "Bookings")}</span>
                 </Link>
               </li>
             );
