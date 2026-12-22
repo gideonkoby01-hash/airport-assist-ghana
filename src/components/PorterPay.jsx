@@ -167,8 +167,7 @@ export default function PorterPay() {
               })}
             </tbody>
           </table>
-          <div className="flex items-center justify-between gap-3 px-4 py-3 border-t border-border">
-            <p className="text-xs text-muted-foreground">Porters are added and switched on or off by an administrator.</p>
+          <div className="flex items-center justify-end gap-3 px-4 py-3 border-t border-border">
             <Button variant="outline" size="sm" onClick={exportDay}><Download className="w-4 h-4 mr-1.5" /> Export this day</Button>
           </div>
         </div>
