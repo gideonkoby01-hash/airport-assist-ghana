@@ -18,11 +18,25 @@ function shiftDay(date, days) {
   return d.toISOString().slice(0, 10);
 }
 
-// Each porter's earnings for a day (a set amount per passenger handled, from completed bookings) and a record of paying
-// them. A day is settled by paying what is owed; a job completed later adds only the difference.
+const SHIFTS = [["morning", "Morning"], ["night", "Night"]];
+const shiftLabel = (s) => (s === "night" ? "night" : "morning");
+// Which shift it is now, by the usual hours (the database uses the hours in Settings). Only the starting choice: staff can change it.
+function currentShift() {
+  const h = new Date().getUTCHours();
+  return h >= 6 && h < 18 ? "morning" : "night";
+}
+// The shift before or after: morning, then night of the same day, then the next morning.
+function stepShift(date, shift, by) {
+  if (by < 0) return shift === "night" ? { date, shift: "morning" } : { date: shiftDay(date, -1), shift: "night" };
+  return shift === "morning" ? { date, shift: "night" } : { date: shiftDay(date, 1), shift: "morning" };
+}
+
+// Each porter's earnings for a shift (a set amount per passenger handled, from completed bookings) and a record of paying
+// them. The commissions of a shift are added up and paid together after the shift; a job completed later adds only the difference.
 export default function PorterPay() {
   const rate = Number(useSettings().settings.porter_commission_per_passenger);
   const [date, setDate] = useState(todayUtc());
+  const [shift, setShift] = useState(currentShift());
   const [rows, setRows] = useState(null);
   const [error, setError] = useState("");
   const [paying, setPaying] = useState("");
@@ -31,17 +45,18 @@ export default function PorterPay() {
   const load = useCallback(async () => {
     setError("");
     try {
-      setRows(await api.porterPay.earnings(date));
+      setRows(await api.porterPay.earnings(date, shift));
     } catch (e) {
       setRows([]);
       setError(e.message || "Could not load porter pay.");
     }
-  }, [date]);
+  }, [date, shift]);
   useEffect(() => {
     setRows(null);
     load();
   }, [load]);
 
+  const isLatest = date >= todayUtc() && shift === "night"; // nothing later than tonight to look at
   const totals = useMemo(
     () => (rows || []).reduce((t, r) => ({ earned: t.earned + Number(r.earned), paid: t.paid + Number(r.paid), balance: t.balance + Number(r.balance) }), { earned: 0, paid: 0, balance: 0 }),
     [rows]
@@ -50,7 +65,7 @@ export default function PorterPay() {
   const pay = async (r) => {
     setPaying(r.porter_key);
     try {
-      await api.porterPay.pay(r.porter_key, date);
+      await api.porterPay.pay(r.porter_key, date, shift);
       await load();
     } catch (e) {
       notifyError(e.message || "Could not record the payment.");
@@ -61,7 +76,7 @@ export default function PorterPay() {
   };
 
   const exportDay = () => {
-    downloadCsv(`porter_pay_${date}.csv`, toCsv(rows || [], [
+    downloadCsv(`porter_pay_${date}_${shift}.csv`, toCsv(rows || [], [
       { key: "porter_name", label: "Porter" }, { key: "jobs", label: "Jobs" }, { key: "passengers", label: "Passengers" },
       { key: "earned", label: "Earned (GHS)" }, { key: "paid", label: "Paid (GHS)" }, { key: "balance", label: "Still to pay (GHS)" },
     ]));
@@ -74,32 +89,48 @@ export default function PorterPay() {
           <div>
             <h3 className="text-sm font-semibold text-foreground flex items-center gap-2"><Banknote className="w-4 h-4 text-brand" aria-hidden="true" /> Porter pay</h3>
             <p className="text-xs text-muted-foreground mt-1 max-w-xl">
-              Each porter earns {formatGHS(rate)} for every passenger they handle, paid at the end of the day. A job counts once its booking is completed.
+              Each porter earns {formatGHS(rate)} for every passenger they handle. The commissions of a shift are added up and paid together after the shift. A job counts once its booking is completed.
             </p>
           </div>
-          <div className="flex items-end gap-2">
+          <div className="flex flex-wrap items-end gap-2">
             <div className="space-y-1.5">
               <Label htmlFor="pp-date" className="text-xs">Day</Label>
               <Input id="pp-date" type="date" value={date} max={todayUtc()} onChange={(e) => e.target.value && setDate(e.target.value)} />
             </div>
-            <Button variant="outline" onClick={() => setDate(shiftDay(date, -1))}>Day before</Button>
-            {date < todayUtc() && <Button variant="outline" onClick={() => setDate(shiftDay(date, 1))}>Next day</Button>}
+            <div className="space-y-1.5">
+              <span className="text-xs font-medium leading-none block" id="pp-shift-label">Shift</span>
+              <div className="flex gap-1" role="group" aria-labelledby="pp-shift-label">
+                {SHIFTS.map(([key, label]) => (
+                  <button key={key} type="button" aria-pressed={shift === key} onClick={() => setShift(key)}
+                    className={`h-10 px-3.5 rounded-md text-sm font-medium border transition-colors ${shift === key ? "bg-primary text-primary-foreground border-primary" : "border-border text-muted-foreground hover:text-foreground"}`}>
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <Button variant="outline" onClick={() => { const n = stepShift(date, shift, -1); setDate(n.date); setShift(n.shift); }}>Shift before</Button>
+            {!isLatest && <Button variant="outline" onClick={() => { const n = stepShift(date, shift, 1); setDate(n.date); setShift(n.shift); }}>Next shift</Button>}
           </div>
         </div>
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-        <StatCard label="Earned that day" value={formatGHS(totals.earned)} icon={Banknote} accent />
+        <StatCard label="Earned this shift" value={formatGHS(totals.earned)} icon={Banknote} accent />
         <StatCard label="Paid" value={formatGHS(totals.paid)} icon={Banknote} />
         <StatCard label="Still to pay" value={formatGHS(totals.balance)} icon={Banknote} />
       </div>
 
+      {rows?.legacy && (
+        <p role="status" className="text-sm rounded-lg bg-amber-50 border border-amber-200 text-amber-900 p-3">
+          Pay per shift needs the latest database update. Until it is applied, this shows the whole day.
+        </p>
+      )}
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       {rows === null ? (
         <div className="flex items-center justify-center py-10 text-sm text-muted-foreground"><Loader2 className="w-4 h-4 animate-spin mr-2" /> Loading…</div>
       ) : rows.length === 0 ? (
         <div className="text-center py-10 text-sm text-muted-foreground bg-card rounded-2xl border border-border">
-          No completed porter jobs on this day. When a supervisor completes a booking with a porter on it, the porter's earnings appear here.
+          No completed porter jobs in this shift. When a supervisor completes a booking with a porter on it, the porter's earnings appear here.
         </div>
       ) : (
         <div className="relative bg-card rounded-2xl border border-border overflow-x-auto">
@@ -138,7 +169,7 @@ export default function PorterPay() {
                         ) : (
                           <ConfirmAction
                             title={`Pay ${r.porter_name} ${formatGHS(r.balance)}?`}
-                            description={`This records that ${r.porter_name} was paid ${formatGHS(r.balance)} for ${date}. It cannot be undone.`}
+                            description={`This records that ${r.porter_name} was paid ${formatGHS(r.balance)} for the ${shiftLabel(shift)} shift on ${date}. It cannot be undone.`}
                             confirmLabel="Record payment"
                             onConfirm={() => pay(r)}
                           >
@@ -168,7 +199,7 @@ export default function PorterPay() {
             </tbody>
           </table>
           <div className="flex items-center justify-end gap-3 px-4 py-3 border-t border-border">
-            <Button variant="outline" size="sm" onClick={exportDay}><Download className="w-4 h-4 mr-1.5" /> Export this day</Button>
+            <Button variant="outline" size="sm" onClick={exportDay}><Download className="w-4 h-4 mr-1.5" /> Export this shift</Button>
           </div>
         </div>
       )}
