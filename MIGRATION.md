@@ -316,7 +316,7 @@ One admin account can be the **super admin** (`20261203000001_super_admin.sql`).
 
 - It **cannot be disabled, erased, demoted or given another role by anyone**, other admins included, and it cannot be deleted (this is enforced in the database, so it holds for every screen and function). Its name can be changed. In Staff accounts it shows a "Super admin" badge with no Disable or Erase buttons.
 - **Only the super admin can make someone an admin or take admin away from an admin.** Other admins keep everything else, including the roles of every non-admin, Settings, accounts and rosters.
-- There is **one** super admin. Until one is set, nothing is different for anyone.
+- There can be **several** super admins (`20261223000001_more_super_admins.sql`): a super admin opens **Admin > Staff** and presses **Make super admin** beside any active admin. They keep their own role, and every super admin has the same protection and the same powers, including making more of them. Only a super admin can do this, never an ordinary admin. Until the SQL is run, the button reports that the database update is needed. Until a super admin is set, nothing is different for anyone.
 
 Setting it, or handing it to another admin, is done in the Supabase **SQL Editor** (so whoever owns the database can always recover the account), or by the current super admin from the same editor:
 
@@ -324,7 +324,7 @@ Setting it, or handing it to another admin, is done in the Supabase **SQL Editor
 select public.transfer_super_admin('the-admin@example.com');
 ```
 
-The person must be an active admin. The previous super admin becomes an ordinary admin.
+The person must be an active admin. Run from the SQL Editor it makes that person the **only** super admin (the others become ordinary admins: the way to recover or reset). To add one without touching the others, use `select public.grant_super_admin('the-admin@example.com');`. A signed-in super admin who hands it over steps down; the other super admins are not touched.
 
 ## Signing in: email or phone number, and staying signed in
 

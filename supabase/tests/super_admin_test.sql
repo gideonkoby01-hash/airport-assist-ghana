@@ -55,7 +55,7 @@ select pg_temp.as_dba();
 select pg_temp.raises('only an active admin can be the super admin', $q$select public.transfer_super_admin('sup-sa@example.com')$q$, 'not_an_active_admin');
 select public.transfer_super_admin('Owner-SA@example.com');
 select pg_temp.check_that('the owner is now the super admin, and only one is', (select count(*) = 1 and bool_and(email = 'owner-sa@example.com') from public.profiles where is_super_admin));
-select pg_temp.raises('there can be only one super admin', $q$update public.profiles set is_super_admin = true where email = 'admin2-sa@example.com'$q$, 'super_admin_protected');
+select pg_temp.raises('the flag cannot be set by editing the profile', $q$update public.profiles set is_super_admin = true where email = 'admin2-sa@example.com'$q$, 'super_admin_protected');
 
 -- ---- the super admin account is fixed, whoever asks, even the database owner ----------------------------------------------------
 select pg_temp.raises('it cannot be demoted', $q$update public.profiles set role = 'management' where email = 'owner-sa@example.com'$q$, 'super_admin_protected');
@@ -94,5 +94,39 @@ select pg_temp.raises('and the new super admin is protected', $q$update public.p
 reset role;
 update public.profiles set disabled = true where email = 'owner-sa@example.com';
 select pg_temp.check_that('while the earlier owner is an ordinary admin again', (select disabled from public.profiles where email = 'owner-sa@example.com'));
+
+-- ---- more than one super admin -------------------------------------------------------------------------------------------------------
+-- admin2 is the super admin now. They make admin3 an admin again, then a second super admin.
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a2');
+update public.profiles set role = 'admin' where email = 'admin3-sa@example.com';
+select public.grant_super_admin('Admin3-SA@example.com');
+select pg_temp.raises('only an active admin can be made a super admin', $q$select public.grant_super_admin('sup-sa@example.com')$q$, 'not_an_active_admin');
+reset role;
+select pg_temp.check_that('a super admin can make another super admin, and the first keeps the role', (select count(*) = 2 and bool_and(email in ('admin2-sa@example.com', 'admin3-sa@example.com')) from public.profiles where is_super_admin));
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a3');
+select pg_temp.raises('the new super admin is protected too', $q$update public.profiles set role = 'management' where email = 'admin3-sa@example.com'$q$, 'super_admin_protected');
+select pg_temp.raises('and so is the other one', $q$update public.profiles set disabled = true where email = 'admin2-sa@example.com'$q$, 'super_admin_protected');
+update public.profiles set role = 'admin' where email = 'mgmt-sa@example.com';
+select public.grant_super_admin('mgmt-sa@example.com');
+reset role;
+select pg_temp.check_that('and can make a third', (select count(*) = 3 from public.profiles where is_super_admin));
+-- an ordinary admin cannot
+update public.profiles set role = 'admin' where email = 'sup-sa@example.com';
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a4');
+select pg_temp.raises('an ordinary admin cannot make a super admin', $q$select public.grant_super_admin('sup-sa@example.com')$q$, '42501');
+reset role;
+set local role anon;
+select pg_temp.raises('visitors cannot call it', $q$select public.grant_super_admin('sup-sa@example.com')$q$, '42501');
+reset role;
+-- stepping down: a signed-in super admin hands it over and the others are left alone
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a3');
+select public.transfer_super_admin('sup-sa@example.com');
+reset role;
+select pg_temp.check_that('handing over gives it to them and takes it only from the one who handed it over',
+  (select count(*) = 3 and bool_and(email in ('admin2-sa@example.com', 'mgmt-sa@example.com', 'sup-sa@example.com')) from public.profiles where is_super_admin));
+-- the database owner can always reset it to one
+select pg_temp.as_dba();
+select public.transfer_super_admin('admin2-sa@example.com');
+select pg_temp.check_that('the database owner can make one person the only super admin again', (select count(*) = 1 and bool_and(email = 'admin2-sa@example.com') from public.profiles where is_super_admin));
 
 rollback;

@@ -542,6 +542,17 @@ const roles = {
   },
 };
 
+// A super admin can make another active admin a super admin too.
+const superAdmin = {
+  async grant(/** @type {string} */ email) {
+    const { error } = await supabase.rpc('grant_super_admin', { p_email: email });
+    if (error) {
+      if (/could not find the function|PGRST202/i.test(error.message || '')) throw new ApiError('Making another super admin needs the latest database update. Run it first.', 400);
+      fail(error);
+    }
+  },
+};
+
 // Loosely typed on purpose: rows are plain objects whose shape is defined by the database.
 /** @type {any} */
-export const api = { entities, functions, storage, settings, profile, crm, porterPay, supervisorStats, commissions, finance, books, team, roles, payments, rosters };
+export const api = { entities, functions, storage, settings, profile, crm, porterPay, supervisorStats, commissions, finance, books, team, roles, payments, rosters, superAdmin };

@@ -20,9 +20,10 @@ export const SUPER_ADMIN_ONLY_MESSAGE = 'Only the super admin can change setting
 
 /** Is there a super admin, and is this person it? (Before the super admin update is applied there is none, so any admin may.) */
 export async function superAdminState(admin: SupabaseClient, actorId: string): Promise<{ set: boolean; you: boolean }> {
-  const { data, error } = await admin.from('profiles').select('id').eq('is_super_admin', true).maybeSingle();
-  if (error || !data) return { set: false, you: false };
-  return { set: true, you: data.id === actorId };
+  // There can be several super admins: the setting is on if any exists, and this person may change it if they are one of them.
+  const { data, error } = await admin.from('profiles').select('id').eq('is_super_admin', true);
+  if (error || !data || data.length === 0) return { set: false, you: false };
+  return { set: true, you: data.some((r: { id: string }) => r.id === actorId) };
 }
 
 export interface Overview {
