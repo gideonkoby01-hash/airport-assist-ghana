@@ -9,6 +9,7 @@ import ConfirmAction from "@/components/ConfirmAction";
 import StaffCreate from "@/components/StaffCreate";
 import { useStaffRoles } from "@/hooks/use-staff-roles";
 import { staffRoleKeyOf } from "@/lib/permissions";
+import { useAuth } from "@/lib/AuthContext";
 
 // Passengers do not have accounts any more, so "Passenger" is not a role to choose.
 const ROLES = ["supervisor", "management", "accounts", "admin"];
@@ -20,6 +21,8 @@ export default function StaffManager() {
   const [reset, setReset] = useState(null);
   const [copied, setCopied] = useState(false);
   const { roles, ready: rolesReady } = useStaffRoles();
+  const { user: me } = useAuth();
+  const iAmSuperAdmin = users.some((x) => x.is_super_admin && x.id === me?.id);
 
   const load = async () => {
     setLoading(true);
@@ -85,6 +88,16 @@ export default function StaffManager() {
             ? "That is the super admin account. Its role cannot be changed."
             : e.message || "Failed to update role.");
       load();
+    }
+  };
+
+  // A super admin can make another active admin a super admin too (they keep their own role).
+  const makeSuperAdmin = async (u) => {
+    try {
+      await api.superAdmin.grant(u.email);
+      await load();
+    } catch (e) {
+      notifyError(/not_an_active_admin/.test(e.message || "") ? "Only an active admin can be made a super admin." : e.message || "Could not make that person a super admin.");
     }
   };
 
@@ -182,6 +195,16 @@ export default function StaffManager() {
                     </td>
                     <td className="py-2 whitespace-nowrap">
                       {u.is_super_admin && <span className="text-xs text-muted-foreground">Protected: it cannot be disabled or erased.</span>}
+                      {iAmSuperAdmin && !u.is_super_admin && u.role === "admin" && !u.disabled && (
+                        <ConfirmAction
+                          title={`Make ${u.email} a super admin?`}
+                          description="A super admin is a protected owner account: nobody can disable, erase or demote it. They can change settings and make or remove admins, and make other super admins. You stay a super admin."
+                          confirmLabel="Make super admin"
+                          onConfirm={() => makeSuperAdmin(u)}
+                        >
+                          <Button size="sm" variant="ghost">Make super admin</Button>
+                        </ConfirmAction>
+                      )}
                       {!u.is_super_admin && ["supervisor", "management", "accounts"].includes(u.role) && !u.disabled && (
                         <ConfirmAction
                           title={`Reset the password for ${u.email}?`}
