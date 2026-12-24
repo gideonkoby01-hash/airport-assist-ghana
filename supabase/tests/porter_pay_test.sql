@@ -135,5 +135,14 @@ reset role;
 select pg_temp.check_that('10:00 is the morning of its day', (select public.shift_kind((current_date + time '10:00') at time zone 'UTC') = 'morning' and public.shift_period((current_date + time '10:00') at time zone 'UTC') = current_date));
 select pg_temp.check_that('20:00 is the night of its day', (select public.shift_kind((current_date + time '20:00') at time zone 'UTC') = 'night' and public.shift_period((current_date + time '20:00') at time zone 'UTC') = current_date));
 select pg_temp.check_that('02:00 belongs to the night shift that started the day before', (select public.shift_kind((current_date + time '02:00') at time zone 'UTC') = 'night' and public.shift_period((current_date + time '02:00') at time zone 'UTC') = current_date - 1));
+-- the porter's phone number comes with the earnings (a manager cannot read the register, so it is read inside the function)
+reset role;
+insert into public.porters (id, full_name, phone_number) values ('00000000-0000-0000-0000-0000000000c1', 'Phone Porter', '0244000111');
+insert into public.bookings (reference, package_code, num_passengers, total_value, amount_collected, outstanding_balance, payment_status, flight_type, booking_channel, flight_date, scheduled_flight_time, status, porters, assigned_supervisor_id)
+values ('PP-7', 'porter_only', 1, 100, 100, 0, 'paid', 'arrival', 'online', '2020-03-04', '10:00', 'completed',
+  '[{"porter_id":"00000000-0000-0000-0000-0000000000c1","porter_name":"Phone Porter","passengers_handled":1,"commission":30}]', '00000000-0000-0000-0000-0000000000b2');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000b3');
+select pg_temp.check_that('Porter pay shows the porter''s phone number', (select porter_phone = '0244000111' from public.porter_earnings('2020-03-04', 'morning') where porter_name = 'Phone Porter'));
+select pg_temp.check_that('and none for a porter who is not in the register', (select porter_phone is null from public.porter_earnings(current_date, 'morning') where porter_key = 'porter-yaw'));
 select pg_temp.check_that('payouts are in the audit log', (select count(*) >= 3 from public.audit_log where table_name = 'porter_payouts'));
 rollback;

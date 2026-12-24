@@ -77,7 +77,7 @@ export default function PorterPay() {
 
   const exportDay = () => {
     downloadCsv(`porter_pay_${date}_${shift}.csv`, toCsv(rows || [], [
-      { key: "porter_name", label: "Porter" }, { key: "jobs", label: "Jobs" }, { key: "passengers", label: "Passengers" },
+      { key: "porter_name", label: "Porter" }, { key: "porter_phone", label: "Phone" }, { key: "jobs", label: "Jobs" }, { key: "passengers", label: "Passengers" },
       { key: "earned", label: "Earned (GHS)" }, { key: "paid", label: "Paid (GHS)" }, { key: "balance", label: "Still to pay (GHS)" },
     ]));
   };
@@ -157,6 +157,9 @@ export default function PorterPay() {
                         <button type="button" onClick={() => setOpen(isOpen ? "" : r.porter_key)} aria-expanded={isOpen} className="inline-flex items-center gap-1.5 hover:underline">
                           <ChevronDown className={`w-4 h-4 transition-transform ${isOpen ? "rotate-180" : ""}`} aria-hidden="true" /> {r.porter_name}
                         </button>
+                        {r.porter_phone && (
+                          <a href={`tel:${r.porter_phone.replace(/[^\d+]/g, "")}`} className="block ml-[22px] text-xs font-normal text-muted-foreground hover:text-foreground hover:underline tabular">{r.porter_phone}</a>
+                        )}
                       </td>
                       <td className="py-3 px-2 text-right tabular">{r.jobs}</td>
                       <td className="py-3 px-2 text-right tabular">{r.passengers}</td>
