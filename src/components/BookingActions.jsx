@@ -268,7 +268,7 @@ export default function BookingActions({ booking, user, onUpdated }) {
         <Panel icon={BadgeDollarSign} title="Supervisor commission">
           <p className="text-sm">
             <span className="font-medium text-foreground">
-              {commissionTicked ? `Commission earned on this meet and assist: ${formatGHS(booking.supervisor_commission)}` : `Every meet and assist earns the supervisor ${formatGHS(supervisorCommission)}`}
+              {commissionTicked ? `Commission earned on this meet and assist: ${formatGHS(booking.supervisor_commission)}` : `Every passenger on a meet and assist earns the supervisor ${formatGHS(supervisorCommission)} (${formatGHS(supervisorCommission * Math.max(Number(booking.num_passengers) || 1, 1))} for this booking)`}
             </span>
             <span className="block text-xs text-muted-foreground mt-0.5">
               {commissionTicked

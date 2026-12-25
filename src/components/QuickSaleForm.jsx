@@ -138,7 +138,7 @@ export default function QuickSaleForm({ onRecorded = undefined }) {
         </p>
         {receipts && <p className="text-xs text-muted-foreground mt-2">{saleReceiptNote(receipts)}</p>}
         {!isPorterService(done.package_code, packages) && (
-          <p className="text-xs text-emerald-700 mt-2">Your commission of {formatGHS(supervisorCommission)} is added automatically and comes off today's takings.</p>
+          <p className="text-xs text-emerald-700 mt-2">Your commission of {formatGHS(supervisorCommission * Math.max(Number(done.num_passengers) || 1, 1))} ({formatGHS(supervisorCommission)} per passenger) is added automatically and comes off today's takings.</p>
         )}
         <Button className="mt-4" onClick={reset}>Record another sale</Button>
       </div>
@@ -294,7 +294,7 @@ export default function QuickSaleForm({ onRecorded = undefined }) {
 
       {pkg && !isPorterService(pkg) && (
         <p className="text-xs text-muted-foreground rounded-lg border border-border p-3">
-          Every meet and assist earns you a commission of <span className="font-medium text-foreground">{formatGHS(supervisorCommission)}</span>. It is added automatically and comes off today's takings in your shift report.
+          Every passenger on a meet and assist earns you <span className="font-medium text-foreground">{formatGHS(supervisorCommission)}</span>{Number(count) > 1 && <> (<span className="font-medium text-foreground">{formatGHS(supervisorCommission * Number(count))}</span> for {Number(count)} passengers)</>}. It is added automatically and comes off today's takings in your shift report.
         </p>
       )}
 

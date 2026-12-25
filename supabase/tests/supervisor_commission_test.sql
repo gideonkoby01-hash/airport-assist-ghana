@@ -109,4 +109,19 @@ select pg_temp.check_that('a date range outside them returns none',
   (select count(*) = 0 from public.supervisor_commissions(current_date - 10, current_date - 5)));
 select pg_temp.check_that('today is inside the range',
   (select count(*) = 2 from public.supervisor_commissions(current_date - 1, current_date + 1)));
+
+-- the commission is per passenger
+reset role;
+set local role service_role;
+select public.create_quick_sale('00000000-0000-0000-0000-0000000000f1', 'Sam', 'SC-5', 'full_arrival', 3, null, 'Group', '', null, null, 'cash', 'Kojo', 3, 30);
+select pg_temp.check_that('a meet and assist for 3 passengers earns 3 x 50', (select supervisor_commission = 150 from public.bookings where reference = 'SC-5'));
+reset role;
+update public.bookings set num_passengers = 2 where reference = 'SC-5';
+set local role service_role;
+select pg_temp.check_that('and follows the passenger count if it is corrected', (select supervisor_commission = 100 from public.bookings where reference = 'SC-5'));
+reset role;
+update public.bookings set supervisor_commission_locked = true where reference = 'SC-5';
+update public.bookings set num_passengers = 4 where reference = 'SC-5';
+set local role service_role;
+select pg_temp.check_that('but not once the shift report is filed', (select supervisor_commission = 100 from public.bookings where reference = 'SC-5'));
 rollback;

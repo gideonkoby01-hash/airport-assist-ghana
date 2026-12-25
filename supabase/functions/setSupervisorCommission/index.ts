@@ -22,13 +22,14 @@ serve('setSupervisorCommission', async (req) => {
   if (!bookingId) throw new HttpError(400, 'booking_id is required');
   const paid = body.paid !== false;
 
-  const { data: booking } = await admin.from('bookings').select('id,assigned_supervisor_id').eq('id', bookingId).maybeSingle();
+  const { data: booking } = await admin.from('bookings').select('id,assigned_supervisor_id,num_passengers').eq('id', bookingId).maybeSingle();
   if (!booking) throw new HttpError(404, 'Booking not found.');
   if (user.role === 'supervisor' && booking.assigned_supervisor_id !== user.id) {
     throw new HttpError(403, 'You can only mark commission on bookings assigned to you.');
   }
 
-  const amount = (await loadSettings(admin)).num('supervisor_commission_per_signup');
+  // The commission is per passenger: the setting times the number of passengers on the booking.
+  const amount = (await loadSettings(admin)).num('supervisor_commission_per_signup') * Math.max(Number(booking.num_passengers) || 1, 1);
   const { data, error } = await admin.rpc('set_supervisor_commission', { p_booking_id: bookingId, p_paid: paid, p_amount: amount, p_user_id: user.id });
   if (error) {
     const known = MESSAGES[error.message];
