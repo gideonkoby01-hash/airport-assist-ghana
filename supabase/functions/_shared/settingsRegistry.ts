@@ -94,7 +94,7 @@ export const SETTINGS: SettingDef[] = [
   { key: 'porter_commission_per_passenger', group: 'operations', label: 'Porter commission', type: 'number', default: '30', min: 0, max: 1000, unit: 'GHS per passenger', public: true, help: 'Applies to commissions recorded from now on. Past commissions are not changed.' },
 
 
-  { key: 'supervisor_commission_per_signup', group: 'operations', label: 'Supervisor commission', type: 'number', default: '50', min: 0, max: 10000, unit: 'GHS per meet and assist', public: true, help: 'Every meet and assist booking earns the supervisor this, added automatically when its payment is recorded. Porter Service Only earns none. Applies to bookings paid from now on; past commissions are not changed.' },
+  { key: 'supervisor_commission_per_signup', group: 'operations', label: 'Supervisor commission', type: 'number', default: '50', min: 0, max: 10000, unit: 'GHS per passenger', public: true, help: 'Every passenger on a meet and assist booking earns the supervisor this, added automatically when its payment is recorded (3 passengers earn 3 times this). Porter Service Only earns none. Applies to bookings paid from now on; past commissions are not changed.' },
 
   { key: 'paystack_enabled', group: 'payments', label: 'Let passengers pay online', type: 'boolean', default: 'false', public: true,
     help: 'Shows "Pay now with card or mobile money" after a booking and in the confirmation email. Switch it on only after the Paystack key below is saved and tested.' },

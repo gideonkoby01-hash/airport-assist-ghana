@@ -103,11 +103,11 @@ select public.gl_void_journal((select id from public.gl_journals where reference
 select pg_temp.check_that('a voided entry leaves the books', (select count(*) = 0 from public.gl_journal(current_date, current_date) where reference = 'MIS-1'));
 
 -- ---- supervisor commission ----------------------------------------------------------------------------
-select pg_temp.check_that('the supervisor is owed 50 for the meet and assist',
-  (select owed = 50 from public.supervisor_commission_owed() where supervisor_id = '00000000-0000-0000-0000-0000000000b2'));
+select pg_temp.check_that('the supervisor is owed 50 for each passenger of the meet and assist (2 passengers)',
+  (select owed = 100 from public.supervisor_commission_owed() where supervisor_id = '00000000-0000-0000-0000-0000000000b2'));
 select pg_temp.raises('cannot pay a supervisor more than they are owed',
-  $q$select public.pay_supervisor_commission('00000000-0000-0000-0000-0000000000b2', 60, 'cash', current_date, null)$q$, 'more_than_owed');
-select public.pay_supervisor_commission('00000000-0000-0000-0000-0000000000b2', 50, 'mobile_money', current_date, 'November');
+  $q$select public.pay_supervisor_commission('00000000-0000-0000-0000-0000000000b2', 110, 'cash', current_date, null)$q$, 'more_than_owed');
+select public.pay_supervisor_commission('00000000-0000-0000-0000-0000000000b2', 100, 'mobile_money', current_date, 'November');
 select pg_temp.check_that('after paying, nothing is owed', (select owed = 0 from public.supervisor_commission_owed() where supervisor_id = '00000000-0000-0000-0000-0000000000b2'));
 
 -- ---- the reports -------------------------------------------------------------------------------------
@@ -120,8 +120,8 @@ select pg_temp.check_that('bank: 1000 banked + 5000 capital - 400 rent = 5600',
 select pg_temp.check_that('the balance sheet balances',
   (select (b ->> 'total_assets')::numeric = (b ->> 'total_liabilities')::numeric + (b ->> 'total_equity')::numeric
    from (select public.gl_balance_sheet(current_date) b) x));
-select pg_temp.check_that('profit to date: 1500 sales - 100 refund - 400 rent - 90 porters - 50 supervisor = 860',
-  (select (public.gl_balance_sheet(current_date) ->> 'profit_to_date')::numeric = 860));
+select pg_temp.check_that('profit to date: 1500 sales - 100 refund - 400 rent - 90 porters - 100 supervisor = 810',
+  (select (public.gl_balance_sheet(current_date) ->> 'profit_to_date')::numeric = 810));
 select pg_temp.check_that('the bank ledger runs its balance',
   (select count(*) = 4 and max(balance) = 5600 and (array_agg(balance))[1] = 0 from public.gl_account_ledger('1030', current_date, current_date)));
 select pg_temp.check_that('the home screen shows the money and the to-dos',

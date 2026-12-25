@@ -87,8 +87,8 @@ set local role service_role;
 select public.create_quick_sale('00000000-0000-0000-0000-0000000000d3', 'Sam', 'SV-1', 'vip_fast_track', 2, null, 'Ama', '', null, null, 'cash', 'Kojo', 1, 30, null, null, null, null, 'p1', '[]'::jsonb, 1);
 select pg_temp.check_that('a new meet and assist can be sold with one passenger needing no porter',
   (select porters_waived = 1 and jsonb_array_length(porters) = 1 and total_value = 640 from public.bookings where reference = 'SV-1'));
-select pg_temp.check_that('a new meet and assist earns the supervisor commission',
-  (select supervisor_commission = 50 from public.bookings where reference = 'SV-1'));
+select pg_temp.check_that('a new meet and assist earns the supervisor commission for each of its 2 passengers',
+  (select supervisor_commission = 100 from public.bookings where reference = 'SV-1'));
 -- a new porter service: always a porter for each passenger, no commission
 select pg_temp.raises('a new porter service cannot skip the porter',
   $q$select public.create_quick_sale('00000000-0000-0000-0000-0000000000d3', 'Sam', 'SV-X', 'wheelchair_assist', 1, null, 'Kwame', '', null, null, 'cash', null, 0, 30, null, null, null, null, null, '[]'::jsonb, 1)$q$, 'invalid_porters_waived');
