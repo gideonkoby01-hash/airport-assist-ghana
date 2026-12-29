@@ -139,7 +139,6 @@ export default function PorterPay() {
               <tr className="text-left text-xs text-muted-foreground border-b border-border">
                 <th className="py-3 px-4">Porter</th>
                 <th className="py-3 px-2 text-right">Jobs</th>
-                <th className="py-3 px-2 text-right">Passengers</th>
                 <th className="py-3 px-2 text-right">Earned</th>
                 <th className="py-3 px-2 text-right">Paid</th>
                 <th className="py-3 px-2 text-right">Still to pay</th>
@@ -162,7 +161,6 @@ export default function PorterPay() {
                         )}
                       </td>
                       <td className="py-3 px-2 text-right tabular">{r.jobs}</td>
-                      <td className="py-3 px-2 text-right tabular">{r.passengers}</td>
                       <td className="py-3 px-2 text-right tabular font-semibold">{formatGHS(r.earned)}</td>
                       <td className="py-3 px-2 text-right tabular">{formatGHS(r.paid)}</td>
                       <td className="py-3 px-2 text-right tabular font-semibold">{formatGHS(r.balance)}</td>
@@ -186,7 +184,7 @@ export default function PorterPay() {
                     </tr>
                     {isOpen && (
                       <tr className="border-b border-border bg-secondary/50">
-                        <td colSpan={7} className="px-4 py-3">
+                        <td colSpan={6} className="px-4 py-3">
                           <ul className="flex flex-wrap gap-x-6 gap-y-1 text-xs text-muted-foreground">
                             {(r.bookings || []).map((b) => (
                               <li key={b.reference}><span className="font-mono text-foreground">{b.reference}</span> · {b.passengers} passenger{b.passengers === 1 ? "" : "s"} · {formatGHS(b.amount)}</li>
