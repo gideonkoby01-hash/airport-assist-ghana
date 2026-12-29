@@ -5,7 +5,6 @@ export const KIND_LABELS = { asset: "Assets", liability: "Liabilities", equity: 
 export const KINDS = ["asset", "liability", "equity", "income", "expense"];
 
 /** Where money sits. Transfers move money between these. */
-export const MONEY_ACCOUNTS = ["1000", "1010", "1020", "1030", "1100"];
 
 export const SOURCE_LABELS = {
   payment: "Payment received",
@@ -32,7 +31,7 @@ export const TRANSFER_PRESETS = [
 const round2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
 
 /** Debit-side accounts (assets, expenses) grow with debits; the others grow with credits. */
-export const isDebitSide = (kind) => kind === "asset" || kind === "expense";
+const isDebitSide = (kind) => kind === "asset" || kind === "expense";
 
 /**
  * The journal comes back one line per account. Group the lines of each source record into one entry, keeping the

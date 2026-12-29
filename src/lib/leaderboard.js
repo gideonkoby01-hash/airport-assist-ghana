@@ -2,7 +2,7 @@
 // this file only decides who ranks where. Pure functions, tested in leaderboard.test.mjs.
 
 /** A rating needs at least this many customer ratings before it counts, so one 5-star review does not win. */
-export const MIN_RATINGS = 3;
+const MIN_RATINGS = 3;
 
 const n = (x) => Number(x) || 0;
 

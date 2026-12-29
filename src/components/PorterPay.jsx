@@ -25,7 +25,7 @@ export default function PorterPay() {
   const [date, setDate] = useState(todayUtc());
   const [rows, setRows] = useState(null);
   const [error, setError] = useState("");
-  const [paying, setPaying] = useState("");
+  const [paying, setPaying] = useState(false);
   const [open, setOpen] = useState("");
 
   const load = useCallback(async () => {
@@ -48,17 +48,23 @@ export default function PorterPay() {
     [rows]
   );
 
-  const pay = async (r) => {
-    setPaying(r.porter_key);
-    try {
-      await api.porterPay.pay(r.porter_key, date);
-      await load();
-    } catch (e) {
-      notifyError(e.message || "Could not record the payment.");
-      load();
-    } finally {
-      setPaying("");
+  const owed = useMemo(() => (rows || []).filter((r) => Number(r.balance) > 0), [rows]);
+  const owedTotal = owed.reduce((t, r) => t + Number(r.balance), 0);
+
+  // One button for the whole day: records a payment for every porter who is still owed.
+  const payDay = async () => {
+    setPaying(true);
+    const failed = [];
+    for (const r of owed) {
+      try {
+        await api.porterPay.pay(r.porter_key, date);
+      } catch (e) {
+        failed.push(`${r.porter_name}: ${e.message || "could not be recorded"}`);
+      }
     }
+    if (failed.length) notifyError(`Some payments were not recorded. ${failed.join("; ")}`);
+    await load();
+    setPaying(false);
   };
 
   const exportDay = () => {
@@ -112,7 +118,7 @@ export default function PorterPay() {
                 <th className="py-3 px-2 text-right">Earned</th>
                 <th className="py-3 px-2 text-right">Paid</th>
                 <th className="py-3 px-2 text-right">Still to pay</th>
-                <th className="py-3 px-4 text-right"><span className="sr-only">Action</span></th>
+                <th className="py-3 px-4 text-right">Status</th>
               </tr>
             </thead>
             <tbody>
@@ -135,21 +141,7 @@ export default function PorterPay() {
                       <td className="py-3 px-2 text-right tabular">{formatGHS(r.paid)}</td>
                       <td className="py-3 px-2 text-right tabular font-semibold">{formatGHS(r.balance)}</td>
                       <td className="py-3 px-4 text-right whitespace-nowrap">
-                        {settled ? (
-                          <span className="text-xs font-medium text-emerald-700">Paid</span>
-                        ) : (
-                          <ConfirmAction
-                            title={`Pay ${r.porter_name} ${formatGHS(r.balance)}?`}
-                            description={`This records that ${r.porter_name} was paid ${formatGHS(r.balance)} for ${date} (the morning and night shifts together). It cannot be undone.`}
-                            confirmLabel="Record payment"
-                            onConfirm={() => pay(r)}
-                          >
-                            <Button size="sm" disabled={paying === r.porter_key}>
-                              {paying === r.porter_key && <Loader2 className="w-4 h-4 animate-spin mr-1" />}
-                              Mark paid
-                            </Button>
-                          </ConfirmAction>
-                        )}
+                        <span className={`text-xs font-medium ${settled ? "text-emerald-700" : "text-muted-foreground"}`}>{settled ? "Paid" : "Not paid"}</span>
                       </td>
                     </tr>
                     {isOpen && (
@@ -169,8 +161,23 @@ export default function PorterPay() {
               })}
             </tbody>
           </table>
-          <div className="flex items-center justify-end gap-3 px-4 py-3 border-t border-border">
+          <div className="flex flex-wrap items-center justify-end gap-3 px-4 py-3 border-t border-border">
             <Button variant="outline" size="sm" onClick={exportDay}><Download className="w-4 h-4 mr-1.5" /> Export this day</Button>
+            {owed.length === 0 ? (
+              <span className="text-sm font-medium text-emerald-700">Everyone is paid for this day</span>
+            ) : (
+              <ConfirmAction
+                title={`Mark ${formatGHS(owedTotal)} as paid for ${date}?`}
+                description={`This records that ${owed.length} porter${owed.length === 1 ? " was" : "s were"} paid ${formatGHS(owedTotal)} in total for ${date} (the morning and night shifts together). It cannot be undone.`}
+                confirmLabel="Record payments"
+                onConfirm={payDay}
+              >
+                <Button size="sm" disabled={paying}>
+                  {paying && <Loader2 className="w-4 h-4 animate-spin mr-1" />}
+                  Mark day as paid
+                </Button>
+              </ConfirmAction>
+            )}
           </div>
         </div>
       )}

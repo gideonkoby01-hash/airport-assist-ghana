@@ -1,7 +1,7 @@
 // Creating logins for the supervisors who are on the roster by name: checking what was typed, and writing out the temporary passwords.
 // Pure functions, tested in rosterLogins.test.mjs.
 
-export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** The supervisors on a roster who have no account yet (they were added by name). */
 export const nameOnlyPeople = (members) => (members || []).filter((m) => String(m.person_id).startsWith("name:"));

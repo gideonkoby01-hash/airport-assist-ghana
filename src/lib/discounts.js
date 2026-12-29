@@ -1,9 +1,5 @@
 import { formatGHS } from "@/lib/packages";
 
-export function normalizeCode(value) {
-  return String(value || "").trim().toUpperCase().replace(/\s+/g, " ");
-}
-
 export function codeStatus(record) {
   if (!record) return "missing";
   if (record.active === false) return "inactive";

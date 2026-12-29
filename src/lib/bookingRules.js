@@ -2,7 +2,7 @@
 // (supabase/migrations/..._lifecycle_audit_governance.sql). The database is the authority;
 // this copy only decides which choices the screen offers. Keep the two in step.
 
-export const STATUS_TRANSITIONS = {
+const STATUS_TRANSITIONS = {
   confirmed: ["assigned", "cancelled", "no_show"],
   assigned: ["in_progress", "completed", "cancelled", "no_show"],
   in_progress: ["completed", "cancelled", "no_show"],

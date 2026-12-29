@@ -39,7 +39,7 @@ const titleize = (text) => String(text || "").replace(/_/g, " ").replace(/^\w/, 
 export const areaLabel = (table) => AREAS[table] || titleize(table);
 export const actionLabel = (action) => ACTIONS[action] || titleize(String(action || "").toLowerCase());
 
-export function formatValue(value) {
+function formatValue(value) {
   if (value === null || value === undefined || value === "") return "empty";
   if (typeof value === "boolean") return value ? "yes" : "no";
   const text = typeof value === "object" ? JSON.stringify(value) : String(value);

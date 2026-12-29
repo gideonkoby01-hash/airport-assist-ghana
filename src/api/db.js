@@ -451,7 +451,7 @@ const payments = {
 
 // Monthly shift rosters for supervisors and porters. Reading is open to supervisors and management; every change goes through a database
 // function that checks the caller's task.
-export const ROSTER_ERRORS = {
+const ROSTER_ERRORS = {
   forbidden: 'Your role is not allowed to change rosters. Ask an admin.',
   start_required: 'Choose which shift works the morning on the 1st.',
   already_exists: 'There is already a roster for that month.',

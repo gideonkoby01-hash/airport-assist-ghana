@@ -30,7 +30,7 @@ import LazyFallback from "@/components/analytics/LazyFallback";
 // The charts and the accounts pages are loaded only when a screen that uses them is opened.
 const AnalyticsDashboard = lazy(() => import("@/components/analytics/AnalyticsDashboard"));
 const AccountsPage = lazy(() => import("@/components/accounts/AccountsPage"));
-import { formatGHS, PORTER_COMMISSION_PER_PASSENGER } from "@/lib/packages";
+import { formatGHS } from "@/lib/packages";
 import { BarChart3, Wallet, Users, Armchair } from "lucide-react";
 
 export default function AdminDashboard() {
@@ -124,8 +124,7 @@ function AdminInner() {
       acc.commissions +=
         r.porter_total_commission != null
           ? r.porter_total_commission
-          : (r.porter_entries || []).reduce((s, e) => s + (e.passengers_handled || 0), 0) *
-            PORTER_COMMISSION_PER_PASSENGER;
+          : (r.porter_entries || []).reduce((s, e) => s + (e.commission || 0), 0);
       return acc;
     },
     { collected: 0, commissions: 0 }

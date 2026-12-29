@@ -1,4 +1,4 @@
-import nodemailer from 'npm:nodemailer@6.9.16';
+import nodemailer from 'npm:nodemailer@11.4.1';
 
 // Sending through an SMTP mail server (the settings under Admin > Settings > Email).
 // Certificates are always verified. The password is only ever used to sign in; it is never put in an error message.

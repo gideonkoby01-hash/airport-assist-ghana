@@ -5,11 +5,11 @@
 // five days. The pattern is worked out from two dates stored with the roster, so a new month simply carries on from the last one.
 // Pure functions, tested in roster.test.mjs.
 
-export const CYCLE = ["M", "N", "O", "O"];
-export const GROUP_COUNT = 4;
-export const HEAD_EVERY = 5;
+const CYCLE = ["M", "N", "O", "O"];
+const GROUP_COUNT = 4;
+const HEAD_EVERY = 5;
 /** The days the sheet shades: Saturday and Sunday (0 is Sunday). Only for looks. */
-export const SHADED_WEEKDAYS = [0, 6];
+const SHADED_WEEKDAYS = [0, 6];
 export const KINDS = { supervisor: "Supervisors", porter: "Porters" };
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -20,10 +20,10 @@ const utc = (iso) => {
   return Date.UTC(y, m - 1, d);
 };
 const iso = (ms) => new Date(ms).toISOString().slice(0, 10);
-export const mod = (n, m) => ((n % m) + m) % m;
+const mod = (n, m) => ((n % m) + m) % m;
 
 /** Whole days from date a to date b ("2026-11-01" form). */
-export const daysBetween = (a, b) => Math.round((utc(b) - utc(a)) / DAY_MS);
+const daysBetween = (a, b) => Math.round((utc(b) - utc(a)) / DAY_MS);
 
 /** "1st", "2nd", "3rd", "11th", "22nd". */
 export function ordinal(n) {
@@ -42,7 +42,7 @@ export function addMonths(month, by = 1) {
   return `${Math.floor(t / 12)}-${String(mod(t, 12) + 1).padStart(2, "0")}-01`;
 }
 
-export const monthLabel = (month) => MONTHS[Number(String(month).slice(5, 7)) - 1] || "";
+const monthLabel = (month) => MONTHS[Number(String(month).slice(5, 7)) - 1] || "";
 export const monthTitle = (month) => `${monthLabel(month)} ${String(month).slice(0, 4)}`;
 
 export function daysInMonth(month) {
