@@ -6,6 +6,7 @@ import AppLayout from "@/components/AppLayout";
 import RoleGuard from "@/components/RoleGuard";
 import SettingsPage from "@/components/SettingsPage";
 import EmailIssues from "@/components/EmailIssues";
+import SystemLogs from "@/components/SystemLogs";
 import ExportPanel from "@/components/ExportPanel";
 import StaffManager from "@/components/StaffManager";
 import PackageManager from "@/components/PackageManager";
@@ -169,6 +170,7 @@ function AdminInner() {
         </Suspense>
       )}
       {tab === "email" && <EmailIssues />}
+      {tab === "logs" && <SystemLogs />}
       {/* "roles" is the older address of Roles and tasks, which now sits inside Settings. */}
       {(tab === "settings" || tab === "roles") && <SettingsPage initial={tab === "roles" ? "roles" : "general"} />}
       {tab === "packages" && <PackageManager />}

@@ -5,7 +5,7 @@ import { useAuth } from "@/lib/AuthContext";
 import { visibleNav } from "@/lib/permissions";
 import {
   Armchair, BadgeDollarSign, Banknote, Calculator, BarChart3, Bell, CalendarDays, Contact, ClipboardList, FileText, LayoutDashboard, LogOut,
-  Luggage, Mail, Menu, MoreHorizontal, RefreshCw, Package, Percent, Settings, Star, Trophy, UserCheck,
+  Luggage, Mail, Menu, MoreHorizontal, RefreshCw, Package, Percent, ScrollText, Settings, Star, Trophy, UserCheck,
   UserCircle, Users, X, Zap,
 } from "lucide-react";
 import UserMenu from "@/components/UserMenu";
@@ -86,6 +86,7 @@ const NAV = {
     ] },
     { heading: "System", items: [
       { label: "Email", to: "/admin", tab: "email", icon: Mail },
+      { label: "System logs", to: "/admin", tab: "logs", icon: ScrollText },
       { label: "Settings", to: "/admin", tab: "settings", icon: Settings, primary: true },
     ] },
   ],
