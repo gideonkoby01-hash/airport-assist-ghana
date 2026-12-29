@@ -122,12 +122,14 @@ select pg_temp.check_that('the night shift has GHS 30 to pay and nothing paid',
   (select jobs = 1 and earned = 30 and paid = 0 and balance = 30 from public.porter_earnings(current_date, 'night') where porter_key = 'porter-yaw'));
 select pg_temp.check_that('the whole day (no shift given) adds the shifts together',
   (select earned = 210 and paid = 180 and balance = 30 from public.porter_earnings(current_date) where porter_key = 'porter-yaw'));
-select pg_temp.raises('a payout needs a shift', $q$select public.pay_porter('porter-yaw', current_date, null)$q$, 'invalid_shift');
 select pg_temp.raises('and a real one', $q$select public.pay_porter('porter-yaw', current_date, 'evening')$q$, 'invalid_shift');
 select pg_temp.raises('earnings for a made-up shift are refused', $q$select * from public.porter_earnings(current_date, 'evening')$q$, 'invalid_shift');
 select pg_temp.raises('the morning has nothing left to pay', $q$select public.pay_porter('porter-yaw', current_date, 'morning')$q$, 'nothing_due');
-select public.pay_porter('porter-yaw', current_date, 'night');
-select pg_temp.check_that('paying the night shift is recorded against the night', (select count(*) = 1 and sum(amount) = 30 from public.porter_payouts where porter_key = 'porter-yaw' and shift = 'night'));
+-- with no shift the whole day is paid together: what is still owed across the morning and the night
+select public.pay_porter('porter-yaw', current_date);
+select pg_temp.check_that('paying the day records what was still owed, for the day as a whole', (select count(*) = 1 and sum(amount) = 30 from public.porter_payouts where porter_key = 'porter-yaw' and shift is null and pay_date = current_date));
+select pg_temp.check_that('after it the whole day is settled', (select earned = 210 and paid = 210 and balance = 0 from public.porter_earnings(current_date) where porter_key = 'porter-yaw'));
+select pg_temp.raises('paying the day again with nothing due is refused', $q$select public.pay_porter('porter-yaw', current_date)$q$, 'nothing_due');
 select pg_temp.check_that('the morning payouts stay with the morning', (select count(*) = 2 and sum(amount) = 180 from public.porter_payouts where porter_key = 'porter-yaw' and shift = 'morning'));
 reset role;
 

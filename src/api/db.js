@@ -262,24 +262,21 @@ const crm = {
 // been applied the older whole-day functions are used instead (the result is then marked `legacy`).
 const MISSING_FUNCTION = /could not find the function|does not exist|PGRST202/i;
 const porterPay = {
-  async earnings(/** @type {string} */ date, /** @type {string} */ shift) {
-    const { data, error } = await supabase.rpc('porter_earnings', { p_date: date, p_shift: shift });
-    if (!error) return data || [];
-    if (!MISSING_FUNCTION.test(error.message || error.code || '')) fail(error);
-    const legacy = await supabase.rpc('porter_earnings', { p_date: date });
-    if (legacy.error) fail(legacy.error);
-    return Object.assign(legacy.data || [], { legacy: true });
+  // What each porter earned in a day (the morning and night shifts added together) and what has been paid for it.
+  async earnings(/** @type {string} */ date) {
+    const { data, error } = await supabase.rpc('porter_earnings', { p_date: date });
+    if (error) fail(error);
+    return data || [];
   },
-  async pay(/** @type {string} */ porterKey, /** @type {string} */ date, /** @type {string} */ shift) {
-    let { error } = await supabase.rpc('pay_porter', { p_porter_key: porterKey, p_date: date, p_shift: shift });
-    if (error && MISSING_FUNCTION.test(error.message || error.code || '')) {
-      ({ error } = await supabase.rpc('pay_porter', { p_porter_key: porterKey, p_date: date }));
-    }
+  // Pays what is still owed to one porter for the whole day.
+  async pay(/** @type {string} */ porterKey, /** @type {string} */ date) {
+    const { error } = await supabase.rpc('pay_porter', { p_porter_key: porterKey, p_date: date });
     if (error) {
       const msg = error.message || '';
-      throw new ApiError(/nothing_due/.test(msg) ? 'There is nothing left to pay this porter for that shift.'
+      throw new ApiError(/nothing_due/.test(msg) ? 'There is nothing left to pay this porter for that day.'
         : /period_closed/.test(msg) ? 'The accountant has closed that month, so a payout for that day cannot be recorded. Ask an admin to reopen the month.'
-          : msg, undefined, error);
+          : MISSING_FUNCTION.test(msg) || /invalid_shift/.test(msg) ? 'Paying for the whole day needs the latest database update. Run it first.'
+            : msg, undefined, error);
     }
   },
 };
