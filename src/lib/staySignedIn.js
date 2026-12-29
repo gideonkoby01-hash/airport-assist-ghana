@@ -4,8 +4,8 @@
 // is for one visit", and a marker in its short-term storage (gone when the browser closes) says "this visit is still going". Pure functions
 // with the storages passed in; tested in staySignedIn.test.mjs.
 
-export const VISIT_ONLY_KEY = "aag-visit-only";
-export const VISIT_ALIVE_KEY = "aag-visit-alive";
+const VISIT_ONLY_KEY = "aag-visit-only";
+const VISIT_ALIVE_KEY = "aag-visit-alive";
 
 /** Call after a successful sign-in. */
 export function markSignIn(local, session, stay) {

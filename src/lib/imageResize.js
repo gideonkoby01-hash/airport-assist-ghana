@@ -1,8 +1,8 @@
 // ID and profile photos are shrunk in the browser before upload: about 1,600 px on the long side, JPEG at 80%
 // (roughly 300 KB instead of 3-5 MB). That keeps storage small, uploads quick on mobile data, and the
 // photo is still easy to read.
-export const MAX_SIDE = 1600;
-export const JPEG_QUALITY = 0.8;
+const MAX_SIDE = 1600;
+const JPEG_QUALITY = 0.8;
 
 // New width and height that fit within `max` on the long side, never enlarging.
 export function fitWithin(width, height, max = MAX_SIDE) {

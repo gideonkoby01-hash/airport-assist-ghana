@@ -1,14 +1,12 @@
 // Prices are kept and charged in cedis. Management sets an actual dollar price for each service, and a passenger can choose
 // to see prices in dollars. A dollar figure is never worked out from an exchange rate: it is the service's own dollar price.
 
-export const CURRENCIES = ["GHS", "USD"];
-
 export function formatGhsAmount(amount) {
   const n = Number(amount || 0);
   return `GHS ${n.toLocaleString("en-GH", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
-export function formatUsdAmount(amount) {
+function formatUsdAmount(amount) {
   return `$${Number(amount || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 

@@ -1,5 +1,5 @@
 import React from "react";
-import { formatGHS, REPORT_SERVICE_LABELS, REPORT_PAYMENT_LABELS, PORTER_COMMISSION_PER_PASSENGER, SHIFT_LABELS } from "@/lib/packages";
+import { formatGHS, REPORT_SERVICE_LABELS, REPORT_PAYMENT_LABELS, SHIFT_LABELS } from "@/lib/packages";
 
 export default function ShiftReportSummary({ report }) {
   if (!report) return null;
@@ -136,7 +136,7 @@ export default function ShiftReportSummary({ report }) {
                       <th className="pb-2 pr-3">#</th>
                       <th className="pb-2 pr-3">Porter</th>
                       <th className="pb-2 pr-3 text-right">Passengers</th>
-                      <th className="pb-2 text-right">Commission ({formatGHS(PORTER_COMMISSION_PER_PASSENGER)}/pax)</th>
+                      <th className="pb-2 text-right">Commission</th>
                     </tr>
                   </thead>
                   <tbody>

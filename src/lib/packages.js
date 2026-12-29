@@ -46,8 +46,6 @@ export const PACKAGE_DEFINITIONS = [
   },
 ];
 
-export const PORTER_COMMISSION_PER_PASSENGER = 30;
-
 export const STATUS_LABELS = {
   confirmed: "Confirmed",
   assigned: "Assigned",
@@ -101,35 +99,6 @@ export function packageByCode(code) {
 
 export function computeTotal(pricePerPassenger, numPassengers) {
   return Number(pricePerPassenger || 0) * Number(numPassengers || 0);
-}
-
-export function porterCommission(passengersHandled) {
-  return PORTER_COMMISSION_PER_PASSENGER * Number(passengersHandled || 0);
-}
-
-export function generateReference() {
-  const d = new Date();
-  const ymd = `${String(d.getFullYear()).slice(-2)}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
-  const rand = Math.random().toString(36).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4).padEnd(4, "0");
-  return `AAG-${ymd}-${rand}`;
-}
-
-// Africa/Accra is UTC+0 (GMT), so we can build shift bounds directly in UTC.
-export function shiftBounds(dateStr, shiftType) {
-  const base = new Date(`${dateStr}T00:00:00Z`);
-  if (shiftType === "morning") {
-    const start = new Date(base);
-    start.setUTCHours(6, 0, 0, 0);
-    const end = new Date(base);
-    end.setUTCHours(18, 0, 0, 0);
-    return { start, end };
-  }
-  const start = new Date(base);
-  start.setUTCHours(18, 0, 0, 0);
-  const end = new Date(base);
-  end.setUTCDate(end.getUTCDate() + 1);
-  end.setUTCHours(6, 0, 0, 0);
-  return { start, end };
 }
 
 export function formatGHS(amount) {

@@ -11,7 +11,7 @@ const utc = (iso) => {
 };
 export const addDays = (iso, n) => new Date(utc(iso) + n * DAY_MS).toISOString().slice(0, 10);
 
-export const SHIFT_NAMES = { M: "Morning", N: "Night", O: "Off" };
+const SHIFT_NAMES = { M: "Morning", N: "Night", O: "Off" };
 
 /** "Wed 25 Nov" */
 export function dayLabel(iso) {
