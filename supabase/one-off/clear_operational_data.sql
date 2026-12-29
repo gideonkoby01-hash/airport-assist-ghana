@@ -1,6 +1,6 @@
 -- CLEAR ALL OPERATIONAL DATA. THIS CANNOT BE UNDONE.
 -- Deletes every booking, payment, receipt, report, expense, ledger entry, notification, message log, customer record,
--- discount code, access request and the audit log. KEEPS: user accounts and sign-ins, staff roles and permissions, the
+-- discount code, access request and the audit log, and starts the booking reference count again at AAG-001. KEEPS: user accounts and sign-ins, staff roles and permissions, the
 -- supervisor directory, shift rosters, the porter register and porter logins, settings and saved keys, services, lounges
 -- and the chart of accounts (the system needs those to run).
 -- Safe against mistakes: it runs as one step (all or nothing) and stops if a table exists that it has not been told about.
@@ -43,6 +43,9 @@ truncate table
   public.shift_reports,
   public.sms_deliveries,
   public.supervisor_commission_payouts;
+
+-- the next booking is AAG-001 again
+alter sequence public.booking_reference_seq restart with 1;
 
 insert into public.audit_log (actor_role, action, table_name, after)
 values ('sql_editor', 'DATA_CLEARED', '*', jsonb_build_object('note', 'All operational data cleared; user accounts, rosters and porters kept.', 'cleared', array['account_requests', 'audit_log', 'booking_ratings', 'bookings', 'cash_transfers', 'closed_periods', 'customer_notes', 'customers', 'discount_codes', 'discount_redemptions', 'email_deliveries', 'expenses', 'gl_journal_lines', 'gl_journals', 'notifications', 'payment_attempts', 'payments', 'porter_payouts', 'rate_limits', 'reporting_baselines', 'shift_reports', 'sms_deliveries', 'supervisor_commission_payouts']));
