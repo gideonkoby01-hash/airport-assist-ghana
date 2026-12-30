@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import PorterPicker from "@/components/PorterPicker";
 import { BadgeDollarSign, Loader2, Save, UserPlus, Trash2, Wallet, Users, Armchair, ClipboardList } from "lucide-react";
 import {
   STATUS_LABELS,
@@ -312,12 +313,7 @@ export default function BookingActions({ booking, user, onUpdated }) {
             <div className="flex flex-wrap items-end gap-3">
               <div className="space-y-1 flex-1 min-w-[170px]">
                 <Label htmlFor="porter-pick" className="text-xs">Porter</Label>
-                <Select value={porterId} onValueChange={setPorterId}>
-                  <SelectTrigger id="porter-pick"><SelectValue placeholder="Choose a porter" /></SelectTrigger>
-                  <SelectContent>
-                    {porterRegister.filter((p) => !(booking.porters || []).some((x) => x.porter_id === p.id)).map((p) => (<SelectItem key={p.id} value={p.id}>{p.full_name}</SelectItem>))}
-                  </SelectContent>
-                </Select>
+                <PorterPicker id="porter-pick" value={porterId} onChange={setPorterId} porters={porterRegister.filter((p) => !(booking.porters || []).some((x) => x.porter_id === p.id))} />
               </div>
               <div className="text-sm text-muted-foreground pb-2">
                 Commission: <span className="font-semibold text-foreground">{formatGHS(commissionPerPassenger)}</span> for this job

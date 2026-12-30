@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import PorterPicker from "@/components/PorterPicker";
 import { PACKAGE_DEFINITIONS, PAYMENT_METHOD_LABELS, formatGHS } from "@/lib/packages";
 import { useSettings } from "@/lib/SettingsContext";
 import { AIRLINES, OTHER_AIRLINE, airlineCode, isListedAirline } from "@/lib/airlines";
@@ -279,14 +280,13 @@ export default function QuickSaleForm({ onRecorded = undefined }) {
           {slots.map((value, i) => (
             <div key={i} className="space-y-1.5">
               <Label htmlFor={`qs-porter-${i}`}>{passengerCount === 1 ? "Porter" : `Porter for passenger ${i + 1}`}</Label>
-              <Select value={value} onValueChange={(v) => setSlot(i, v)}>
-                <SelectTrigger id={`qs-porter-${i}`}><SelectValue placeholder="Choose a porter" /></SelectTrigger>
-                <SelectContent>
-                  {porters.length === 0 && <SelectItem value="_none" disabled>No porters on the list yet</SelectItem>}
-                  {mayGoWithoutPorter && <SelectItem value={NO_PORTER}>No porter needed</SelectItem>}
-                  {porters.filter((p) => p.id === value || !slots.includes(p.id)).map((p) => (<SelectItem key={p.id} value={p.id}>{p.full_name}</SelectItem>))}
-                </SelectContent>
-              </Select>
+              <PorterPicker
+                id={`qs-porter-${i}`}
+                value={value}
+                onChange={(v) => setSlot(i, v)}
+                porters={porters.filter((p) => p.id === value || !slots.includes(p.id))}
+                extras={mayGoWithoutPorter ? [{ value: NO_PORTER, label: "No porter needed" }] : []}
+              />
             </div>
           ))}
         </div>
