@@ -15,6 +15,8 @@ export const SALES_PRESETS = [
   { key: "yesterday", label: "Yesterday" },
   { key: "week", label: "Last 7 days" },
   { key: "month", label: "This month" },
+  { key: "d30", label: "Last 30 days" },
+  { key: "year", label: "This year" },
   { key: "all", label: "All time" },
 ];
 
@@ -25,6 +27,8 @@ export function presetRange(key, today) {
     case "yesterday": { const y = addDays(today, -1); return day(y, y); }
     case "week": return day(addDays(today, -6), today);
     case "month": return day(`${today.slice(0, 8)}01`, today);
+    case "d30": return day(addDays(today, -29), today);
+    case "year": return day(`${today.slice(0, 5)}01-01`, today);
     default: return day("", "");
   }
 }

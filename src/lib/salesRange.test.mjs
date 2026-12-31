@@ -42,3 +42,10 @@ test("a range that ends before it starts is flagged", () => {
   assert.equal(rangeIsBackwards({ from: "2026-12-29", fromTime: "09:00", to: "2026-12-29", toTime: "09:00" }), false);
   assert.equal(rangeIsBackwards({ from: "", fromTime: "", to: "2026-12-29", toTime: "09:00" }), false);
 });
+
+test("last 30 days and this year", () => {
+  assert.equal(presetRange("d30", "2026-12-30").from, "2026-12-01");
+  assert.equal(presetRange("d30", "2027-01-05").from, "2026-12-07");
+  assert.equal(presetRange("year", "2026-12-30").from, "2026-01-01");
+  assert.equal(presetRange("year", "2026-12-30").to, "2026-12-30");
+});

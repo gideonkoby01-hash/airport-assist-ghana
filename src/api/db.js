@@ -296,6 +296,17 @@ const sales = {
     }
     return data || { rows: [], total_count: 0, totals: {}, by_seller: [], by_service: [], by_method: [] };
   },
+  /** Sales per supervisor per day, week or month. @param {{ from?: string, to?: string, group?: 'day' | 'week' | 'month', seller?: string, packageCode?: string, channel?: string, payment?: string }} f */
+  async byPeriod(f = {}) {
+    const { data, error } = await supabase.rpc('sales_by_period', {
+      p_from: f.from || null, p_to: f.to || null, p_group: f.group || 'day', p_seller: f.seller || null,
+      p_package: f.packageCode || null, p_channel: f.channel || null, p_payment: f.payment || null,
+    });
+    if (error) {
+      throw new ApiError(MISSING_FUNCTION.test(error.message || '') ? 'This view needs the latest database update. Run it first.' : error.message, undefined, error);
+    }
+    return data || { group: f.group || 'day', cells: [], sellers: [], totals: {} };
+  },
 };
 
 // A supervisor's own numbers, one row per day (passengers sold to, meet and assist served, commission). Only ever their own.

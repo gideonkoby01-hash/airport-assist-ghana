@@ -11,12 +11,14 @@ import { BookingStatusBadge, PaymentBadge } from "@/components/StatusBadge";
 import { formatGHS, PAYMENT_METHOD_LABELS, PAYMENT_STATUS_LABELS } from "@/lib/packages";
 import { todayUtc } from "@/lib/bookingFormRules";
 import DateTimeRange from "@/components/DateTimeRange";
+import SalesByPeriod from "@/components/SalesByPeriod";
 import { presetRange, rangeToIso } from "@/lib/salesRange";
 import { formatSaleTime } from "@/lib/saleTime";
 import { downloadCsv, toCsv } from "@/lib/csv";
 import { notifyError } from "@/lib/notify";
 
 const PAGE = 50;
+const VIEWS = [["list", "Sales list"], ["day", "By day"], ["week", "By week"], ["month", "By month"]];
 const ALL = "all"; // the "no filter" choice of a drop-down (an empty value is not allowed there)
 
 function FilterSelect({ id, label, value, onChange, options }) {
@@ -46,6 +48,8 @@ export default function SalesTracker() {
   const [searchText, setSearchText] = useState("");
   const [search, setSearch] = useState("");
   const [services, setServices] = useState([]);
+  const [view, setView] = useState("list");   // the list of sales, or sales per supervisor by day, week or month
+  const [periodSellers, setPeriodSellers] = useState([]);
 
   const [data, setData] = useState(null);
   const [rows, setRows] = useState([]);
@@ -86,7 +90,7 @@ export default function SalesTracker() {
       if (mine === request.current) setLoading(false);
     }
   }, [filters]);
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { if (view === "list") load(); }, [load, view]);
 
   const loadMore = async () => {
     setLoadingMore(true);
@@ -127,6 +131,12 @@ export default function SalesTracker() {
     const totals = data?.totals || {};
   const sellers = data?.by_seller || [];
   const hasFilters = seller !== ALL || service !== ALL || channel !== ALL || payment !== ALL || includeCancelled || searchText;
+  const chooseView = (v) => {
+    setView(v);
+    // A single day makes a dull table by day, week or month: widen it to the month so far.
+    if (v !== "list" && (range.from === range.to && range.from)) setRange(presetRange("month", today));
+  };
+  const sellerChoices = view === "list" ? sellers : periodSellers;
   const clear = () => { setSeller(ALL); setService(ALL); setChannel(ALL); setPayment(ALL); setIncludeCancelled(false); setSearchText(""); };
 
   return (
@@ -137,11 +147,17 @@ export default function SalesTracker() {
           <p className="text-xs text-muted-foreground mt-1 max-w-2xl">Every sale made at the desk or online, with who sold it. Dated by the exact time each sale was recorded (Ghana time). Totals cover all matching sales, not only the rows shown. Cancelled and no-show bookings never count towards the money.</p>
         </div>
 
+        <div role="group" aria-label="View" className="flex flex-wrap gap-2">
+          {VIEWS.map(([key, label]) => (
+            <Button key={key} type="button" size="sm" variant={view === key ? "default" : "outline"} aria-pressed={view === key} onClick={() => chooseView(key)}>{label}</Button>
+          ))}
+        </div>
+
         <DateTimeRange idPrefix="sales" range={range} onChange={setRange} today={today} />
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <FilterSelect id="sales-seller" label="Sold by" value={seller} onChange={setSeller}
-            options={[{ value: ALL, label: "Everyone" }, ...sellers.map((s) => ({ value: s.seller_id, label: s.seller })), ...(seller !== ALL && !sellers.some((s) => s.seller_id === seller) ? [{ value: seller, label: "Selected seller" }] : [])]} />
+            options={[{ value: ALL, label: "Everyone" }, ...sellerChoices.map((s) => ({ value: s.seller_id, label: s.seller })), ...(seller !== ALL && !sellerChoices.some((s) => s.seller_id === seller) ? [{ value: seller, label: "Selected seller" }] : [])]} />
           <FilterSelect id="sales-service" label="Service" value={service} onChange={setService}
             options={[{ value: ALL, label: "All services" }, ...services.map((s) => ({ value: s.code, label: s.name }))]} />
           <FilterSelect id="sales-channel" label="Where" value={channel} onChange={setChannel}
@@ -150,7 +166,7 @@ export default function SalesTracker() {
             options={[{ value: ALL, label: "Any" }, ...Object.entries(PAYMENT_STATUS_LABELS).map(([value, label]) => ({ value, label }))]} />
         </div>
 
-        <div className="flex flex-wrap items-end gap-3">
+        <div className={view === "list" ? "flex flex-wrap items-end gap-3" : "hidden"}>
           <div className="space-y-1.5 flex-1 min-w-[200px]">
             <Label htmlFor="sales-search" className="text-xs">Search</Label>
             <div className="relative">
@@ -166,100 +182,106 @@ export default function SalesTracker() {
         </div>
       </div>
 
-      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      {view !== "list" ? (
+        <SalesByPeriod group={view} filters={filters} onSellers={setPeriodSellers} />
+      ) : (
+        <>
+          {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <StatCard label="Sales" value={formatGHS(totals.sales || 0)} icon={BarChart3} accent />
-        <StatCard label="Paid" value={formatGHS(totals.collected || 0)} icon={Wallet} />
-        <StatCard label="Still owed" value={formatGHS(totals.outstanding || 0)} icon={Wallet} />
-        <StatCard label="Bookings" value={String(totals.bookings || 0)} sub={`${totals.passengers || 0} passengers`} icon={Users} />
-      </div>
-
-      {data && (sellers.length > 0 || (data.by_service || []).length > 0) && (
-        <div className="grid lg:grid-cols-3 gap-4">
-          <div className="lg:col-span-2 bg-card rounded-2xl border border-border overflow-x-auto">
-            <table className="w-full text-sm">
-              <caption className="text-left text-xs font-semibold text-foreground px-4 pt-4 pb-2">Who sold what (click a name to filter)</caption>
-              <thead><tr className="text-left text-xs text-muted-foreground border-b border-border">
-                <th className="py-2 px-4">Sold by</th><th className="py-2 px-2 text-right">Sales</th><th className="py-2 px-2 text-right">Total</th><th className="py-2 px-2 text-right">Paid</th><th className="py-2 px-4 text-right">Owed</th>
-              </tr></thead>
-              <tbody>
-                {sellers.map((s) => (
-                  <tr key={s.seller_id} className="border-b border-border last:border-0">
-                    <td className="py-2 px-4 font-medium"><button type="button" className="hover:underline text-left" onClick={() => setSeller(s.seller_id)}>{s.seller}</button></td>
-                    <td className="py-2 px-2 text-right tabular">{s.bookings}</td>
-                    <td className="py-2 px-2 text-right tabular">{formatGHS(s.sales)}</td>
-                    <td className="py-2 px-2 text-right tabular">{formatGHS(s.collected)}</td>
-                    <td className="py-2 px-4 text-right tabular">{formatGHS(s.outstanding)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <StatCard label="Sales" value={formatGHS(totals.sales || 0)} icon={BarChart3} accent />
+            <StatCard label="Paid" value={formatGHS(totals.collected || 0)} icon={Wallet} />
+            <StatCard label="Still owed" value={formatGHS(totals.outstanding || 0)} icon={Wallet} />
+            <StatCard label="Bookings" value={String(totals.bookings || 0)} sub={`${totals.passengers || 0} passengers`} icon={Users} />
           </div>
-          <div className="space-y-4">
-            <div className="bg-card rounded-2xl border border-border p-4">
-              <p className="text-xs font-semibold text-foreground mb-2">By service</p>
-              <ul className="space-y-1.5 text-sm">
-                {(data.by_service || []).map((s) => (
-                  <li key={s.package_code} className="flex justify-between gap-3"><span className="truncate">{s.package_name} <span className="text-muted-foreground">· {s.bookings}</span></span><span className="tabular shrink-0">{formatGHS(s.sales)}</span></li>
-                ))}
-              </ul>
+
+          {data && (sellers.length > 0 || (data.by_service || []).length > 0) && (
+            <div className="grid lg:grid-cols-3 gap-4">
+              <div className="lg:col-span-2 bg-card rounded-2xl border border-border overflow-x-auto">
+                <table className="w-full text-sm">
+                  <caption className="text-left text-xs font-semibold text-foreground px-4 pt-4 pb-2">Who sold what (click a name to filter)</caption>
+                  <thead><tr className="text-left text-xs text-muted-foreground border-b border-border">
+                    <th className="py-2 px-4">Sold by</th><th className="py-2 px-2 text-right">Sales</th><th className="py-2 px-2 text-right">Total</th><th className="py-2 px-2 text-right">Paid</th><th className="py-2 px-4 text-right">Owed</th>
+                  </tr></thead>
+                  <tbody>
+                    {sellers.map((s) => (
+                      <tr key={s.seller_id} className="border-b border-border last:border-0">
+                        <td className="py-2 px-4 font-medium"><button type="button" className="hover:underline text-left" onClick={() => setSeller(s.seller_id)}>{s.seller}</button></td>
+                        <td className="py-2 px-2 text-right tabular">{s.bookings}</td>
+                        <td className="py-2 px-2 text-right tabular">{formatGHS(s.sales)}</td>
+                        <td className="py-2 px-2 text-right tabular">{formatGHS(s.collected)}</td>
+                        <td className="py-2 px-4 text-right tabular">{formatGHS(s.outstanding)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <div className="space-y-4">
+                <div className="bg-card rounded-2xl border border-border p-4">
+                  <p className="text-xs font-semibold text-foreground mb-2">By service</p>
+                  <ul className="space-y-1.5 text-sm">
+                    {(data.by_service || []).map((s) => (
+                      <li key={s.package_code} className="flex justify-between gap-3"><span className="truncate">{s.package_name} <span className="text-muted-foreground">· {s.bookings}</span></span><span className="tabular shrink-0">{formatGHS(s.sales)}</span></li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="bg-card rounded-2xl border border-border p-4">
+                  <p className="text-xs font-semibold text-foreground mb-2">Money taken, by method</p>
+                  {(data.by_method || []).length === 0 ? <p className="text-sm text-muted-foreground">No payments recorded.</p> : (
+                    <ul className="space-y-1.5 text-sm">
+                      {data.by_method.map((m) => (
+                        <li key={m.method} className="flex justify-between gap-3"><span>{PAYMENT_METHOD_LABELS[m.method] || "Other"}</span><span className="tabular">{formatGHS(m.amount)}</span></li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </div>
             </div>
-            <div className="bg-card rounded-2xl border border-border p-4">
-              <p className="text-xs font-semibold text-foreground mb-2">Money taken, by method</p>
-              {(data.by_method || []).length === 0 ? <p className="text-sm text-muted-foreground">No payments recorded.</p> : (
-                <ul className="space-y-1.5 text-sm">
-                  {data.by_method.map((m) => (
-                    <li key={m.method} className="flex justify-between gap-3"><span>{PAYMENT_METHOD_LABELS[m.method] || "Other"}</span><span className="tabular">{formatGHS(m.amount)}</span></li>
+          )}
+
+          {loading ? (
+            <div className="flex items-center justify-center py-10 text-sm text-muted-foreground"><Loader2 className="w-4 h-4 animate-spin mr-2" /> Loading…</div>
+          ) : rows.length === 0 && !error ? (
+            <div className="text-center py-10 text-sm text-muted-foreground bg-card rounded-2xl border border-border">No sales match these filters.</div>
+          ) : rows.length > 0 && (
+            <div className="bg-card rounded-2xl border border-border overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead><tr className="text-left text-xs text-muted-foreground border-b border-border">
+                  <th className="py-3 px-4">Time of sale</th><th className="py-3 px-2">Reference</th><th className="py-3 px-2">Service</th><th className="py-3 px-2">Passenger</th>
+                  <th className="py-3 px-2">Sold by</th><th className="py-3 px-2 text-right">Total</th><th className="py-3 px-2 text-right">Paid</th><th className="py-3 px-2 text-right">Owed</th>
+                  <th className="py-3 px-2">Method</th><th className="py-3 px-4">Status</th>
+                </tr></thead>
+                <tbody>
+                  {rows.map((r) => (
+                    <tr key={r.id} className="border-b border-border last:border-0 align-top">
+                      <td className="py-3 px-4 whitespace-nowrap tabular">{formatSaleTime(r.created_date)}</td>
+                      <td className="py-3 px-2 whitespace-nowrap"><Link to={`/bookings/${r.id}`} className="font-mono text-foreground hover:underline">{r.reference}</Link></td>
+                      <td className="py-3 px-2">{r.package_name}{r.num_passengers > 1 && <span className="text-muted-foreground"> ×{r.num_passengers}</span>}</td>
+                      <td className="py-3 px-2">{r.passenger_name || "—"}{r.contact && <span className="block text-xs text-muted-foreground tabular">{r.contact}</span>}</td>
+                      <td className="py-3 px-2 whitespace-nowrap">{r.seller}</td>
+                      <td className="py-3 px-2 text-right tabular font-semibold">{formatGHS(r.total_value)}</td>
+                      <td className="py-3 px-2 text-right tabular">{formatGHS(r.amount_collected)}</td>
+                      <td className="py-3 px-2 text-right tabular">{formatGHS(r.outstanding_balance)}</td>
+                      <td className="py-3 px-2 whitespace-nowrap">{PAYMENT_METHOD_LABELS[r.payment_method] || "—"}</td>
+                      <td className="py-3 px-4 whitespace-nowrap"><div className="flex flex-col items-start gap-1"><BookingStatusBadge status={r.status} /><PaymentBadge status={r.payment_status} /></div></td>
+                    </tr>
                   ))}
-                </ul>
-              )}
+                </tbody>
+              </table>
+              <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-t border-border">
+                <span className="text-xs text-muted-foreground">Showing {rows.length} of {data?.total_count ?? rows.length}</span>
+                <div className="flex gap-2">
+                  {rows.length < (data?.total_count || 0) && (
+                    <Button variant="outline" size="sm" onClick={loadMore} disabled={loadingMore}>{loadingMore && <Loader2 className="w-4 h-4 animate-spin mr-1" />}Show more</Button>
+                  )}
+                  <Button variant="outline" size="sm" onClick={exportAll} disabled={exporting}>
+                    {exporting ? <Loader2 className="w-4 h-4 animate-spin mr-1.5" /> : <Download className="w-4 h-4 mr-1.5" />} Export all {data?.total_count || ""}
+                  </Button>
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
-      )}
-
-      {loading ? (
-        <div className="flex items-center justify-center py-10 text-sm text-muted-foreground"><Loader2 className="w-4 h-4 animate-spin mr-2" /> Loading…</div>
-      ) : rows.length === 0 && !error ? (
-        <div className="text-center py-10 text-sm text-muted-foreground bg-card rounded-2xl border border-border">No sales match these filters.</div>
-      ) : rows.length > 0 && (
-        <div className="bg-card rounded-2xl border border-border overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead><tr className="text-left text-xs text-muted-foreground border-b border-border">
-              <th className="py-3 px-4">Time of sale</th><th className="py-3 px-2">Reference</th><th className="py-3 px-2">Service</th><th className="py-3 px-2">Passenger</th>
-              <th className="py-3 px-2">Sold by</th><th className="py-3 px-2 text-right">Total</th><th className="py-3 px-2 text-right">Paid</th><th className="py-3 px-2 text-right">Owed</th>
-              <th className="py-3 px-2">Method</th><th className="py-3 px-4">Status</th>
-            </tr></thead>
-            <tbody>
-              {rows.map((r) => (
-                <tr key={r.id} className="border-b border-border last:border-0 align-top">
-                  <td className="py-3 px-4 whitespace-nowrap tabular">{formatSaleTime(r.created_date)}</td>
-                  <td className="py-3 px-2 whitespace-nowrap"><Link to={`/bookings/${r.id}`} className="font-mono text-foreground hover:underline">{r.reference}</Link></td>
-                  <td className="py-3 px-2">{r.package_name}{r.num_passengers > 1 && <span className="text-muted-foreground"> ×{r.num_passengers}</span>}</td>
-                  <td className="py-3 px-2">{r.passenger_name || "—"}{r.contact && <span className="block text-xs text-muted-foreground tabular">{r.contact}</span>}</td>
-                  <td className="py-3 px-2 whitespace-nowrap">{r.seller}</td>
-                  <td className="py-3 px-2 text-right tabular font-semibold">{formatGHS(r.total_value)}</td>
-                  <td className="py-3 px-2 text-right tabular">{formatGHS(r.amount_collected)}</td>
-                  <td className="py-3 px-2 text-right tabular">{formatGHS(r.outstanding_balance)}</td>
-                  <td className="py-3 px-2 whitespace-nowrap">{PAYMENT_METHOD_LABELS[r.payment_method] || "—"}</td>
-                  <td className="py-3 px-4 whitespace-nowrap"><div className="flex flex-col items-start gap-1"><BookingStatusBadge status={r.status} /><PaymentBadge status={r.payment_status} /></div></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-t border-border">
-            <span className="text-xs text-muted-foreground">Showing {rows.length} of {data?.total_count ?? rows.length}</span>
-            <div className="flex gap-2">
-              {rows.length < (data?.total_count || 0) && (
-                <Button variant="outline" size="sm" onClick={loadMore} disabled={loadingMore}>{loadingMore && <Loader2 className="w-4 h-4 animate-spin mr-1" />}Show more</Button>
-              )}
-              <Button variant="outline" size="sm" onClick={exportAll} disabled={exporting}>
-                {exporting ? <Loader2 className="w-4 h-4 animate-spin mr-1.5" /> : <Download className="w-4 h-4 mr-1.5" />} Export all {data?.total_count || ""}
-              </Button>
-            </div>
-          </div>
-        </div>
+          )}
+        </>
       )}
     </div>
   );

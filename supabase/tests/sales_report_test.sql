@@ -100,6 +100,37 @@ select pg_temp.as_user('00000000-0000-0000-0000-0000000000e2');
 select pg_temp.check_that('management can use the sales report', (select (public.sales_report() ->> 'total_count')::int = 3));
 reset role;
 
+-- ---- sales per supervisor per day, week and month ------------------------------------------------------
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000e1');
+create temp table r_day as select public.sales_by_period('2026-12-29 00:00+00', '2026-12-31 23:59:59+00', 'day') as r;
+create temp table r_week as select public.sales_by_period(null, null, 'week') as r;
+create temp table r_month as select public.sales_by_period(null, null, 'month') as r;
+grant all on r_day, r_week, r_month to public;
+select pg_temp.check_that('by day: one line per supervisor per day, cancelled sale left out',
+  (select jsonb_array_length(r -> 'cells') = 3
+      and r -> 'cells' @> '[{"period":"2026-12-29","seller":"Sam One","sales":1400,"bookings":1}]'
+      and r -> 'cells' @> '[{"period":"2026-12-29","seller":"Sue Two","sales":100}]'
+      and r -> 'cells' @> '[{"period":"2026-12-30","seller":"Online","sales":700}]' from r_day));
+select pg_temp.check_that('by day: totals and the list of supervisors, biggest first',
+  (select (r #>> '{totals,sales}')::numeric = 2200 and (r #>> '{totals,collected}')::numeric = 1700 and (r #>> '{totals,bookings}')::int = 3
+      and (r -> 'sellers' -> 0 ->> 'seller') = 'Sam One' and jsonb_array_length(r -> 'sellers') = 3 from r_day));
+select pg_temp.check_that('by week: both days fall in the week that starts Monday 28 Dec',
+  (select jsonb_array_length(r -> 'cells') = 3 and (select bool_and(e ->> 'period' = '2026-12-28') from jsonb_array_elements(r -> 'cells') e) from r_week));
+select pg_temp.check_that('by month: named by the first day of the month, a supervisor''s days added together',
+  (select (select bool_and(e ->> 'period' = '2026-12-01') from jsonb_array_elements(r -> 'cells') e) and (r #>> '{totals,sales}')::numeric = 2200 from r_month));
+select pg_temp.check_that('by day: narrowing to one supervisor',
+  (select jsonb_array_length(public.sales_by_period(null, null, 'day', '00000000-0000-0000-0000-0000000000e4') -> 'cells') = 1));
+select pg_temp.check_that('by day: a time window narrows it to the minute',
+  (select (public.sales_by_period('2026-12-29 10:30+00', '2026-12-29 11:30+00', 'day') #>> '{totals,sales}')::numeric = 100));
+select pg_temp.raises('an unknown grouping is refused', $q$select public.sales_by_period(null, null, 'year')$q$, 'invalid_group');
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000e2');
+select pg_temp.check_that('management can see it too', (select (public.sales_by_period(null, null, 'day') #>> '{totals,sales}')::numeric = 2200));
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000e3');
+select pg_temp.raises('a supervisor cannot', $q$select public.sales_by_period()$q$, '42501');
+reset role;
+
 -- ---- customers by date and time -------------------------------------------------------------------------
 insert into public.customers (id, full_name, phone) values
   ('00000000-0000-0000-0000-00000000c001', 'Early Buyer', '0245000001'),
