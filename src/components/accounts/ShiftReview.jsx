@@ -7,7 +7,9 @@ import { Input } from "@/components/ui/input";
 import { formatGHS } from "@/lib/packages";
 import { downloadCsv, toCsv } from "@/lib/csv";
 import { notifyError } from "@/lib/notify";
-import { LoadState, Panel, Pill, fmtDate, useLoad } from "./shared";
+import { shiftLabel } from "@/lib/shiftFormat";
+import { formatSaleTime } from "@/lib/saleTime";
+import { LoadState, Panel, Pill, useLoad } from "./shared";
 
 const FILTERS = [["todo", "To check"], ["queried", "Queried"], ["accepted", "Accepted"], ["all", "All"]];
 const n = (x) => Number(x) || 0;
@@ -52,7 +54,7 @@ export default function ShiftReview({ from, to }) {
   };
 
   const exportCsv = () => downloadCsv(`shift_reports_${from}_to_${to}.csv`, toCsv(rows, [
-    { key: "period", label: "Date" }, { key: "shift_type", label: "Shift" }, { key: "supervisor_name", label: "Supervisor" }, { key: "sales", label: "Sales (GHS)" },
+    { key: "period", label: "Day shift starts" }, { key: "shift_type", label: "Shift", value: (r) => shiftLabel(r) }, { key: "supervisor_name", label: "Supervisor" }, { key: "sales", label: "Sales (GHS)" },
     { key: "supervisor_commission", label: "Supervisor commission (GHS)" }, { key: "cash_expected", label: "Cash expected (GHS)" }, { key: "cash_counted", label: "Cash counted (GHS)" },
     { key: "variance", label: "Difference (GHS)" }, { key: "remarks", label: "Supervisor's remarks" }, { key: "review_status", label: "Review" }, { key: "reviewed_by_name", label: "Reviewed by" }, { key: "review_note", label: "Review note" },
   ]));
@@ -82,8 +84,8 @@ export default function ShiftReview({ from, to }) {
                 <li key={r.id} className={`rounded-xl border p-3.5 ${n(r.variance) < -0.004 && !r.review_status ? "border-destructive/40" : "border-border"}`}>
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="font-medium">{r.supervisor_name || "Supervisor"} <span className="text-muted-foreground font-normal">· {fmtDate(r.period)}, {r.shift_type} shift</span></p>
-                      <p className="text-xs text-muted-foreground mt-0.5">Filed {r.submitted_at ? new Date(r.submitted_at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }) : "—"}</p>
+                      <p className="font-medium">{r.supervisor_name || "Supervisor"} <span className="text-muted-foreground font-normal">· {shiftLabel(r)}</span></p>
+                      <p className="text-xs text-muted-foreground mt-0.5">Filed {r.submitted_at ? formatSaleTime(r.submitted_at, { year: true }) : "—"}</p>
                     </div>
                     <div className="flex items-center gap-2">
                       {r.review_status === "accepted" && <Pill tone="good"><CheckCircle2 className="w-3 h-3" aria-hidden="true" /> Accepted</Pill>}

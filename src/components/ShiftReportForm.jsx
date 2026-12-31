@@ -6,15 +6,18 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Loader2, Save, ArrowLeft, FileText, Eye, CalendarDays, Banknote } from "lucide-react";
-import { formatGHS, SHIFT_LABELS } from "@/lib/packages";
+import { formatGHS } from "@/lib/packages";
+import { currentShift, formatShiftRange, shiftHasEnded, shiftLabel, shiftSpan } from "@/lib/shiftFormat";
 import ShiftReportSummary from "@/components/ShiftReportSummary";
 
 // The shift report is built by the system from the payments ledger: everything you recorded during the shift.
 // You check it, count the cash in your hand and submit. A submitted report cannot be edited.
 export default function ShiftReportForm({ supervisor }) {
   const today = new Date().toISOString().slice(0, 10);
-  const [periodStart, setPeriodStart] = useState(today);
-  const [shiftType, setShiftType] = useState("morning");
+  // Start on the shift that is running now (after midnight that is still last evening's night shift).
+  const [now] = useState(() => currentShift());
+  const [periodStart, setPeriodStart] = useState(now.period);
+  const [shiftType, setShiftType] = useState(now.shift);
   const [preview, setPreview] = useState(null);
   const [loadingPreview, setLoadingPreview] = useState(false);
   const [cashCounted, setCashCounted] = useState("");
@@ -86,7 +89,7 @@ export default function ShiftReportForm({ supervisor }) {
         <div className="bg-card rounded-2xl border border-emerald-200 p-6 text-center">
           <FileText className="w-12 h-12 text-emerald-600 mx-auto mb-3" aria-hidden="true" />
           <h3 className="text-lg font-bold">Report submitted</h3>
-          <p className="text-sm text-muted-foreground mt-1">{submittedReport.reporting_period_start} · {SHIFT_LABELS[submittedReport.shift_type]}</p>
+          <p className="text-sm text-muted-foreground mt-1">{shiftLabel(submittedReport)}</p>
         </div>
         {notifyWarning && <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-sm">{notifyWarning}</div>}
         <ShiftReportSummary report={submittedReport} />
@@ -110,7 +113,7 @@ export default function ShiftReportForm({ supervisor }) {
         <h3 className="text-sm font-semibold mb-3 flex items-center gap-2"><CalendarDays className="w-4 h-4 text-brand" aria-hidden="true" /> Which shift?</h3>
         <div className="grid sm:grid-cols-2 gap-4">
           <div className="space-y-1.5">
-            <Label htmlFor="sr-date">Shift date</Label>
+            <Label htmlFor="sr-date">Day the shift starts</Label>
             <Input id="sr-date" type="date" max={today} value={periodStart} onChange={(e) => setPeriodStart(e.target.value)} />
           </div>
           <div className="space-y-1.5">
@@ -118,13 +121,21 @@ export default function ShiftReportForm({ supervisor }) {
             <Select value={shiftType} onValueChange={setShiftType}>
               <SelectTrigger id="sr-shift"><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="morning">Morning Shift</SelectItem>
-                <SelectItem value="night">Night Shift</SelectItem>
+                <SelectItem value="morning">Morning shift, 06:00 to 18:00</SelectItem>
+                <SelectItem value="night">Night shift, 18:00 to 06:00 next morning</SelectItem>
               </SelectContent>
             </Select>
           </div>
         </div>
-        {preview && <p className="text-xs text-muted-foreground mt-2">Covers {preview.shift_start.replace("T", " ")} to {preview.shift_end.replace("T", " ")} (Ghana time).</p>}
+        {(() => {
+          const span = shiftSpan({ shift: shiftType, period: periodStart, start: preview?.shift_start, end: preview?.shift_end });
+          return (
+            <p className="text-xs text-muted-foreground mt-2">
+              Covers {formatShiftRange(span)} (Ghana time).
+              {!shiftHasEnded(span) && <span className="text-amber-700"> This shift is still running, so the figures are a running total.</span>}
+            </p>
+          );
+        })()}
       </div>
 
       {error && <div className="p-3 rounded-lg bg-destructive/10 text-destructive text-sm" role="alert">{error}</div>}
@@ -185,7 +196,7 @@ export default function ShiftReportForm({ supervisor }) {
           <ul className="divide-y divide-border">
             {reports.map((r) => (
               <li key={r.id} className="py-2 flex items-center justify-between text-sm">
-                <span>{r.reporting_period_start} · {SHIFT_LABELS[r.shift_type] || r.shift_type} · {formatGHS(r.grand_total_paid)}</span>
+                <span>{shiftLabel(r)} · {formatGHS(r.grand_total_paid)}</span>
                 <Button size="sm" variant="outline" onClick={() => setViewingReport(r)}><Eye className="w-4 h-4 mr-1" /> View</Button>
               </li>
             ))}

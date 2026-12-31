@@ -20,6 +20,7 @@ import DiscountManager from "@/components/DiscountManager";
 import BookingFinancials from "@/components/BookingFinancials";
 import RatingsReviews from "@/components/ratings/RatingsReviews";
 import StatCard from "@/components/StatCard";
+import SalesTracker from "@/components/SalesTracker";
 import CustomersPanel from "@/components/crm/CustomersPanel";
 import PorterPay from "@/components/PorterPay";
 import Leaderboard from "@/components/Leaderboard";
@@ -159,6 +160,7 @@ function AdminInner() {
         </div>
       )}
 
+      {tab === "sales" && <SalesTracker />}
       {tab === "customers" && <CustomersPanel tab="customers" isAdmin />}
       {tab === "staff" && <StaffManager />}
       {tab === "porter-pay" && <PorterPay />}

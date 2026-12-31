@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useDocumentTitle } from "@/hooks/use-document-title";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { api } from "@/api/db";
+import { formatSaleTime } from "@/lib/saleTime";
 import { useAuth } from "@/lib/AuthContext";
 import AppLayout from "@/components/AppLayout";
 import BookingActions from "@/components/BookingActions";
@@ -102,6 +103,10 @@ export default function BookingDetail() {
                 <p className="text-sm text-muted-foreground mt-1">
                   {PACKAGE_LABELS[booking.package_code] || booking.package_name} ·{" "}
                   <span className="capitalize">{booking.booking_channel?.replace("_", " ")}</span>
+                </p>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Sold {formatSaleTime(booking.created_date, { year: true })}
+                  {booking.booking_channel === "walk_in" && booking.assigned_supervisor_name ? ` by ${booking.assigned_supervisor_name}` : booking.booking_channel === "online" ? " online" : ""}
                 </p>
               </div>
               <div className="text-left sm:text-right">

@@ -1,5 +1,7 @@
 import React from "react";
-import { formatGHS, REPORT_SERVICE_LABELS, REPORT_PAYMENT_LABELS, SHIFT_LABELS } from "@/lib/packages";
+import { formatGHS, REPORT_SERVICE_LABELS, REPORT_PAYMENT_LABELS } from "@/lib/packages";
+import { SHIFT_HOURS, formatShiftRange, shiftSpan } from "@/lib/shiftFormat";
+import { formatSaleTime } from "@/lib/saleTime";
 
 export default function ShiftReportSummary({ report }) {
   if (!report) return null;
@@ -37,6 +39,7 @@ export default function ShiftReportSummary({ report }) {
       ? report.grand_total_paid
       : meetAssistTotal + (report.porter_amount_paid || 0);
 
+  const span = shiftSpan({ shift: report.shift_type, period: report.reporting_period_start || report.shift_date, start: report.shift_start, end: report.shift_end });
   const supervisorCommissionTotal = Number(report.supervisor_commission || 0);
   const netAfterCommission = report.net_after_commission != null ? Number(report.net_after_commission) : Number(grandTotal) - Number(porterTotalCommission) - supervisorCommissionTotal;
 
@@ -44,8 +47,8 @@ export default function ShiftReportSummary({ report }) {
     <div className="space-y-5">
       <div className="bg-secondary rounded-lg p-4 grid sm:grid-cols-3 gap-3 text-sm">
         <div>
-          <p className="text-xs text-muted-foreground">Reporting Period</p>
-          <p className="font-semibold">{report.reporting_period_start} · {SHIFT_LABELS[report.shift_type] || report.shift_type || "—"}</p>
+          <p className="text-xs text-muted-foreground">{SHIFT_HOURS[report.shift_type]?.name || "Shift"} (Ghana time)</p>
+          <p className="font-semibold">{formatShiftRange(span)}</p>
         </div>
         <div>
           <p className="text-xs text-muted-foreground">Supervisor</p>
@@ -53,7 +56,7 @@ export default function ShiftReportSummary({ report }) {
         </div>
         <div>
           <p className="text-xs text-muted-foreground">Submitted</p>
-          <p className="font-semibold">{report.created_date ? new Date(report.created_date).toLocaleString() : "—"}</p>
+          <p className="font-semibold">{report.created_date ? formatSaleTime(report.created_date, { year: true }) : "—"}</p>
         </div>
       </div>
 

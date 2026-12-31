@@ -11,6 +11,7 @@ import { useAuth } from "@/lib/AuthContext";
 import { notifyError } from "@/lib/notify";
 import { EXPENSE_CATEGORY_LABELS } from "@/lib/finance";
 import { JOURNAL_CSV, TRIAL_BALANCE_CSV, balanceSheetRows, monthRange, trialTotals } from "@/lib/books";
+import { shiftLabel } from "@/lib/shiftFormat";
 import { LoadState, Panel, Pill, fmtMonth, methodLabel, useLoad } from "./shared";
 
 /** Everything an outside accountant or auditor needs for one month, as CSV files in one ZIP. */
@@ -57,7 +58,7 @@ async function buildPack(month) {
       { key: "pay_date", label: "Date" }, { key: "supervisor_name", label: "Supervisor" }, { key: "amount", label: "Amount (GHS)" }, { key: "method", label: "Method", value: (r) => methodLabel(r.method) }, { key: "note", label: "Note" }, { key: "created_by_name", label: "Recorded by" },
     ]) },
     { name: "8_shift_reports.csv", text: toCsv(shifts, [
-      { key: "period", label: "Date" }, { key: "shift_type", label: "Shift" }, { key: "supervisor_name", label: "Supervisor" }, { key: "sales", label: "Sales (GHS)" }, { key: "cash_expected", label: "Cash expected (GHS)" },
+      { key: "period", label: "Day shift starts" }, { key: "shift_type", label: "Shift", value: (r) => shiftLabel(r) }, { key: "supervisor_name", label: "Supervisor" }, { key: "sales", label: "Sales (GHS)" }, { key: "cash_expected", label: "Cash expected (GHS)" },
       { key: "cash_counted", label: "Cash counted (GHS)" }, { key: "variance", label: "Difference (GHS)" }, { key: "review_status", label: "Review" }, { key: "review_note", label: "Review note" },
     ]) },
   ];
