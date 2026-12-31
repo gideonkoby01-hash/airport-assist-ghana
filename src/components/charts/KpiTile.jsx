@@ -36,8 +36,9 @@ export default function KpiTile({ label, value, current = undefined, previous = 
         <p className={cn("text-[0.82rem] font-medium", accent ? "text-accent-foreground/80" : "text-muted-foreground")}>{label}</p>
         {trend && <span className="hidden sm:block"><Sparkline values={trend} label={`${label}: trend over the period`} /></span>}
       </div>
-      <div className="min-w-0">
-        <p className={cn("figure whitespace-nowrap", accent ? "text-[clamp(1.55rem,1.5vw+1rem,2.3rem)] text-accent-foreground" : "text-[clamp(1.45rem,1.4vw+0.9rem,2rem)] text-foreground")}>{value}</p>
+      <div className="min-w-0 figure-box">
+        {/* The figure sizes itself to the tile's width (never above --fig-max), so "GHS 12,500.00" fits however many tiles share a row. */}
+        <p style={/** @type {React.CSSProperties} */ ({ "--fig-units": Math.max(3, String(value ?? "").length * 0.56), "--fig-max": accent ? "2.3rem" : "2rem" })} className={cn("figure figure-fit whitespace-nowrap", accent ? "text-accent-foreground" : "text-foreground")}>{value}</p>
         {showDelta && (
           <p className="text-xs mt-2">
             <span className={cn("font-semibold whitespace-nowrap", good === true && "text-good", good === false && "text-bad")}>
