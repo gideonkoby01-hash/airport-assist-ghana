@@ -170,7 +170,10 @@ export async function notifyShiftReportSubmitted(admin: SupabaseClient, report: 
     `Supervisor ${supervisorName} submitted a shift report.`,
     `Reporting period: ${report.reporting_period_start || '—'}`,
     `Shift: ${report.shift_type === 'night' ? 'Night Shift' : 'Morning Shift'}`,
+    ...(report.sales_count != null ? [`Sales: ${report.sales_count} worth GHS ${Number(report.sales_total || 0).toFixed(2)}`] : []),
     `Total collected: GHS ${report.grand_total_paid != null ? report.grand_total_paid : '—'}${variance}`,
+    ...(Number(report.total_outstanding) > 0 ? [`Still owed on these sales: GHS ${Number(report.total_outstanding).toFixed(2)}`] : []),
+    ...(Number(report.refunds_total) > 0 ? [`Refunds paid: GHS ${Number(report.refunds_total).toFixed(2)}`] : []),
     `Submitted: ${accraTime(report.created_date)}`,
   ].join('\n');
 
