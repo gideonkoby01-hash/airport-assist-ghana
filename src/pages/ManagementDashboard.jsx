@@ -10,6 +10,7 @@ import { usePagedList } from "@/hooks/use-paged-list";
 import SupervisorDirectory from "@/components/SupervisorDirectory";
 import ShiftReportViewer from "@/components/ShiftReportViewer";
 import StatCard from "@/components/StatCard";
+import SalesTracker from "@/components/SalesTracker";
 import BookingFinancials from "@/components/BookingFinancials";
 import OperationsGlance from "@/components/OperationsGlance";
 import PorterPay from "@/components/PorterPay";
@@ -231,6 +232,7 @@ function ManagementInner() {
       {tab === "supervisors" && <SupervisorDirectory readOnly />}
       {tab === "roster" && <RosterManager canManage={can("rosters.manage")} />}
       {tab === "leaderboard" && (can("leaderboard.view") ? <Leaderboard /> : <NoAccess what="the leaderboard" />)}
+      {tab === "sales" && (can("analytics.view") ? <SalesTracker /> : <NoAccess what="sales" />)}
       {tab === "reports" && (can("shift_reports.view") ? <ShiftReportViewer /> : <NoAccess what="shift reports" />)}
       {tab === "ratings" && (can("ratings.view") ? <RatingsReviews /> : <NoAccess what="ratings and reviews" />)}
       {tab === "notifications" && (

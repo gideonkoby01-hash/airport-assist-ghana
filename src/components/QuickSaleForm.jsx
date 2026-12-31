@@ -12,7 +12,7 @@ import { PACKAGE_DEFINITIONS, PAYMENT_METHOD_LABELS, formatGHS } from "@/lib/pac
 import { useSettings } from "@/lib/SettingsContext";
 import { AIRLINES, OTHER_AIRLINE, airlineCode, isListedAirline } from "@/lib/airlines";
 
-const METHODS = ["cash", "mobile_money", "card", "corporate_account"];
+const METHODS = ["cash", "mobile_money", "card", "corporate_account", "online"];
 
 // A walk-in sale at the desk. It becomes a booking with its payment in one step, so it appears in the shift report
 // and the books like every other sale. The price comes from the package; it can be lowered with a reason, never raised.

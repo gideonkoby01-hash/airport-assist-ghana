@@ -202,14 +202,14 @@ export function smsStatus(status: string, b: Record<string, any>, company: strin
 }
 
 const ghs = (n: unknown) => `GHS ${(Number(n) || 0).toFixed(2)}`;
-const METHODS: Record<string, string> = { cash: 'cash', mobile_money: 'mobile money', card: 'card', corporate_account: 'corporate account' };
+const METHODS: Record<string, string> = { cash: 'cash', mobile_money: 'mobile money', card: 'card', corporate_account: 'corporate account', online: 'online booking' };
 
 /** "GHS 100" for a whole amount, "GHS 100.50" otherwise (the payment text is kept short and plain). */
 const ghsShort = (n: unknown) => {
   const v = Number(n) || 0;
   return `GHS ${Number.isInteger(v) ? v : v.toFixed(2)}`;
 };
-const METHOD_WORDS: Record<string, string> = { cash: 'Cash', mobile_money: 'Mobile money', card: 'Card', corporate_account: 'Corporate account' };
+const METHOD_WORDS: Record<string, string> = { cash: 'Cash', mobile_money: 'Mobile money', card: 'Card', corporate_account: 'Corporate account', online: 'Online booking' };
 /** dd/mm/yy in Ghana time (Africa/Accra is GMT), for example 13/12/26. */
 export const smsDate = (when: unknown): string => {
   const d = when ? new Date(String(when)) : new Date();

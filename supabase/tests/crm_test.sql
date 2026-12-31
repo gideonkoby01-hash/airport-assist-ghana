@@ -53,7 +53,7 @@ values
 select pg_temp.check_that('two bookings with the same number share one customer',
   (select count(distinct customer_id) = 1 from public.bookings where reference in ('C-1', 'C-2') and customer_id is not null));
 select pg_temp.check_that('the first name seen is kept', (select full_name = 'Kofi Boateng' from public.customers where phone_key = '233241112222'));
-select pg_temp.check_that('an anonymous desk sale gets no customer', (select customer_id is null from public.bookings where reference = 'C-3'));
+select pg_temp.check_that('a desk sale with no phone still gets its own customer record', (select c.full_name = 'Walk-in' and c.phone = '' from public.bookings b join public.customers c on c.id = b.customer_id where b.reference = 'C-3'));
 select pg_temp.check_that('an account holder is named from their profile, not the passenger', (select c.full_name = 'Akua Mensah' and c.email = 'pax-crm@example.com' from public.bookings b join public.customers c on c.id = b.customer_id where b.reference = 'C-4'));
 select pg_temp.check_that('their phone is stored for matching', (select phone_key = '233551234567' from public.customers where user_id = '00000000-0000-0000-0000-0000000000f4'));
 -- a later walk-in with the account holder's number joins the account's record

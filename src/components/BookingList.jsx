@@ -5,6 +5,7 @@ import { PACKAGE_LABELS } from "@/lib/packages";
 import { isOverdue, needsPorter } from "@/lib/bookingRules";
 import { useMoney } from "@/lib/currency";
 import { todayUtc } from "@/lib/bookingFormRules";
+import { formatSaleTime } from "@/lib/saleTime";
 import { Plane, Calendar, Users } from "lucide-react";
 
 export default function BookingList({ bookings, loading, emptyMessage = "No bookings yet.", hasMore = false, loadingMore = false, onLoadMore = undefined, showPorter = false }) {
@@ -63,6 +64,7 @@ export default function BookingList({ bookings, loading, emptyMessage = "No book
                 </p>
               )}
               <p className="text-xs text-muted-foreground capitalize">{b.booking_channel?.replace("_", " ")}</p>
+              <p className="text-xs text-muted-foreground">Sold {formatSaleTime(b.created_date)}</p>
               {b.assigned_supervisor_name && (
                 <p className="text-xs text-muted-foreground mt-0.5">Sup: {b.assigned_supervisor_name}</p>
               )}

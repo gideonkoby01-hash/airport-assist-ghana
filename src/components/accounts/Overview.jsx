@@ -36,10 +36,11 @@ export default function Overview({ from, to }) {
             <KpiTile label="Written off" value={formatGHS(data.write_offs)} />
           </div>
 
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3" aria-label="Money received, by how it was paid">
+          <div className="grid grid-cols-2 lg:grid-cols-5 gap-3" aria-label="Money received, by how it was paid">
             <KpiTile label="Received in cash" value={formatGHS(got.cash)} sub={`${share(got.cash, got.total)} of money received`} />
             <KpiTile label="Received by POS" value={formatGHS(got.pos)} sub={`Mobile money ${formatGHS(got.mobile)}, card ${formatGHS(got.card)}`} />
             <KpiTile label="Paid on account" value={formatGHS(got.account)} sub="Corporate accounts" />
+            <KpiTile label="Online bookings" value={formatGHS(got.online)} sub="Paid on the website or online" />
             <KpiTile label="Total received (net of refunds)" value={formatGHS(got.total)} sub={`${formatGHS(data.refunds)} refunded`} />
           </div>
 

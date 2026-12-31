@@ -5,7 +5,7 @@ import { useAuth } from "@/lib/AuthContext";
 import { visibleNav } from "@/lib/permissions";
 import {
   Armchair, BadgeDollarSign, Banknote, Calculator, BarChart3, Bell, CalendarDays, Contact, ClipboardList, FileText, LayoutDashboard, LogOut,
-  Luggage, Mail, Menu, MoreHorizontal, RefreshCw, Package, Percent, ScrollText, Settings, Star, Trophy, UserCheck,
+  Luggage, Mail, Menu, MoreHorizontal, Receipt, RefreshCw, Package, Percent, ScrollText, Settings, Star, Trophy, UserCheck,
   UserCircle, Users, X, Zap,
 } from "lucide-react";
 import UserMenu from "@/components/UserMenu";
@@ -37,6 +37,7 @@ const NAV = {
     { heading: "Operations", items: [
       { label: "Summary", to: "/management", tab: null, icon: LayoutDashboard, primary: true },
       { label: "All bookings", to: "/management", tab: "bookings", icon: ClipboardList, primary: true },
+      { perm: "analytics.view", label: "Sales", to: "/management", tab: "sales", icon: Receipt },
       { perm: "customers.manage", label: "Customers", to: "/management", tab: "customers", icon: Contact },
       { label: "Notifications", to: "/management", tab: "notifications", icon: Bell, primary: true },
     ] },
@@ -62,6 +63,7 @@ const NAV = {
   admin: [
     { heading: "Overview", items: [
       { label: "Summary", to: "/admin", tab: null, icon: LayoutDashboard, primary: true },
+      { label: "Sales", to: "/admin", tab: "sales", icon: Receipt },
       { label: "Notifications", to: "/admin", tab: "notifications", icon: Bell, primary: true },
     ] },
     { heading: "People", items: [

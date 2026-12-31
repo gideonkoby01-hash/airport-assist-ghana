@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { api } from "@/api/db";
 import { Loader2, ChevronDown, ChevronRight, FileText } from "lucide-react";
-import { formatGHS, SHIFT_LABELS } from "@/lib/packages";
+import { formatGHS } from "@/lib/packages";
+import { shiftLabel } from "@/lib/shiftFormat";
+import { formatSaleTime } from "@/lib/saleTime";
 import ShiftReportSummary from "@/components/ShiftReportSummary";
 import ConfirmAction from "@/components/ConfirmAction";
 import { Button } from "@/components/ui/button";
@@ -80,12 +82,10 @@ export default function ShiftReportViewer() {
                 )}
                 <div className="min-w-0">
                   <p className="text-sm font-semibold truncate">
-                    {isNewFormat
-                      ? `${r.reporting_period_start} · ${SHIFT_LABELS[r.shift_type] || r.shift_type || ""}`
-                      : `${r.shift_date || "—"} · ${r.shift_type || ""}`}
+                    {isNewFormat ? shiftLabel(r) : `${r.shift_date || "—"} · ${r.shift_type || ""}`}
                   </p>
                   <p className="text-xs text-muted-foreground mt-0.5 truncate">
-                    {r.supervisor_name || "—"} · Submitted {new Date(r.created_date).toLocaleDateString()}
+                    {r.supervisor_name || "—"} · Submitted {formatSaleTime(r.created_date, { year: true })}
                   </p>
                 </div>
               </div>

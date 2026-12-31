@@ -33,7 +33,7 @@ export function LoadState({ loading, error, hasData, children }) {
   );
 }
 
-export const methodLabel = (m) => ({ cash: "Cash", mobile_money: "Mobile money", card: "Card", corporate_account: "Corporate account", bank_transfer: "Bank transfer" })[m] || m || "—";
+export const methodLabel = (m) => ({ cash: "Cash", mobile_money: "Mobile money", card: "Card", corporate_account: "Corporate account", online: "Online booking", bank_transfer: "Bank transfer" })[m] || m || "—";
 export const fmtDate = (iso) => (iso ? new Date(`${String(iso).slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }) : "—");
 export const fmtMonth = (iso) => new Date(`${String(iso).slice(0, 7)}-01T00:00:00Z`).toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "UTC" });
 

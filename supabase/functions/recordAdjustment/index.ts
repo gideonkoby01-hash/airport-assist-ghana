@@ -3,7 +3,7 @@ import { round2 } from '../_shared/bookingAccess.ts';
 import { HttpError, json, readBody, serve } from '../_shared/http.ts';
 import { emailBookingPassenger } from '../_shared/notify.ts';
 
-const METHODS = ['cash', 'mobile_money', 'card', 'corporate_account'];
+const METHODS = ['cash', 'mobile_money', 'card', 'corporate_account', 'online'];
 const MESSAGES: Record<string, [number, string]> = {
   invalid_amount: [400, 'Enter an amount greater than zero.'],
   invalid_method: [400, 'Choose how the refund was paid.'],

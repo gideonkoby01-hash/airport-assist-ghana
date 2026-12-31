@@ -18,3 +18,10 @@ test('no discount rows without a discount, and text is escaped', () => {
   assert.ok(!html.includes('<script>alert'));
   assert.ok(html.includes('&lt;script&gt;'));
 });
+
+test('the receipt shows the time of sale in Ghana time', () => {
+  const html = receiptHtml({ ...booking, created_date: '2026-12-29T14:05:00Z' }, new Date('2026-12-30T10:00:00Z'));
+  assert.match(html, /Time of sale/);
+  assert.match(html, /29 Dec 2026,? 14:05 \(Ghana time\)/);
+  assert.ok(!receiptHtml(booking).includes('Time of sale'));
+});

@@ -243,8 +243,9 @@ const profile = {
 
 // Customer CRM (admin and management). The list comes from a database function that adds each customer's totals.
 const crm = {
-  async list(/** @type {{ search?: string, segment?: string, sort?: string, limit?: number, offset?: number }} */ { search = '', segment = 'all', sort = 'recent', limit = 50, offset = 0 } = {}) {
-    const { data, error } = await supabase.rpc('crm_customers', { p_search: search, p_segment: segment, p_sort: sort, p_limit: limit, p_offset: offset });
+  async list(/** @type {{ search?: string, segment?: string, sort?: string, limit?: number, offset?: number, from?: string, to?: string }} */ { search = '', segment = 'all', sort = 'recent', limit = 50, offset = 0, from = '', to = '' } = {}) {
+    // from / to: only customers who bought between these two moments (ISO times); empty means no limit.
+    const { data, error } = await supabase.rpc('crm_customers', { p_search: search, p_segment: segment, p_sort: sort, p_limit: limit, p_offset: offset, p_from: from || null, p_to: to || null });
     if (error) fail(error);
     return { rows: data || [], total: data?.[0]?.total_count ?? 0 };
   },
@@ -278,6 +279,22 @@ const porterPay = {
           : MISSING_FUNCTION.test(msg) || /invalid_shift/.test(msg) ? 'Paying for the whole day needs the latest database update. Run it first.'
             : msg, undefined, error);
     }
+  },
+};
+
+// Sales tracking (admin and management): every sale with who sold it, filtered, with totals worked out over all matching sales.
+const sales = {
+  /** @param {{ from?: string, to?: string, seller?: string, packageCode?: string, channel?: string, payment?: string, search?: string, includeCancelled?: boolean, limit?: number, offset?: number }} f */
+  async report(f = {}) {
+    const { data, error } = await supabase.rpc('sales_report', {
+      p_from: f.from || null, p_to: f.to || null, p_seller: f.seller || null, p_package: f.packageCode || null,
+      p_channel: f.channel || null, p_payment: f.payment || null, p_search: f.search || null,
+      p_include_cancelled: !!f.includeCancelled, p_limit: f.limit ?? 50, p_offset: f.offset ?? 0,
+    });
+    if (error) {
+      throw new ApiError(MISSING_FUNCTION.test(error.message || '') ? 'The sales report needs the latest database update. Run it first.' : error.message, undefined, error);
+    }
+    return data || { rows: [], total_count: 0, totals: {}, by_seller: [], by_service: [], by_method: [] };
   },
 };
 
@@ -552,4 +569,4 @@ const superAdmin = {
 
 // Loosely typed on purpose: rows are plain objects whose shape is defined by the database.
 /** @type {any} */
-export const api = { entities, functions, storage, settings, profile, crm, porterPay, supervisorStats, commissions, finance, books, team, roles, payments, rosters, superAdmin };
+export const api = { entities, functions, storage, settings, profile, crm, porterPay, sales, supervisorStats, commissions, finance, books, team, roles, payments, rosters, superAdmin };

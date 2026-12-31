@@ -139,7 +139,7 @@ export function agingTotals(rows) {
 }
 
 /**
- * Money received split the way the till is counted: cash, and POS (mobile money plus card). Pay-on-account is kept apart.
+ * Money received split the way the till is counted: cash, and POS (mobile money plus card). Pay-on-account and online-booking payments are kept apart.
  * `byMethod` is the list from the finance summary or analytics: [{ method, collected?, refunds?, net }]. `field` picks the amount:
  * "net" (default, after refunds) or "collected" (before refunds).
  */
@@ -149,6 +149,7 @@ export function receivedByChannel(byMethod, field = "net") {
   const mobile = net("mobile_money");
   const card = net("card");
   const account = net("corporate_account");
+  const online = net("online");
   const pos = mobile + card;
-  return { cash, pos, mobile, card, account, total: cash + pos + account };
+  return { cash, pos, mobile, card, account, online, total: cash + pos + account + online };
 }

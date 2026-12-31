@@ -10,6 +10,9 @@ import { todayUtc } from "@/lib/bookingFormRules";
 import { formatGHS } from "@/lib/packages";
 import { initials } from "@/lib/profile";
 import { downloadCsv, toCsv } from "@/lib/csv";
+import DateTimeRange from "@/components/DateTimeRange";
+import { presetRange, rangeToIso } from "@/lib/salesRange";
+import { formatSaleTime } from "@/lib/saleTime";
 import { notifyError } from "@/lib/notify";
 
 const PAGE = 50;
@@ -136,6 +139,8 @@ export default function CustomerList({ onOpen }) {
   const [sort, setSort] = useState("recent");
   const [searchText, setSearchText] = useState("");
   const [search, setSearch] = useState("");
+  // Narrow to customers who bought in a window (date and time). Starts on "All time" so the list is complete.
+  const [range, setRange] = useState(() => presetRange("all", todayUtc()));
   const [rows, setRows] = useState([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -151,7 +156,7 @@ export default function CustomerList({ onOpen }) {
     let live = true;
     setLoading(true);
     setError("");
-    api.crm.list({ search, segment, sort, limit: PAGE, offset: 0 })
+    api.crm.list({ search, segment, sort, limit: PAGE, offset: 0, ...rangeToIso(range) })
       .then((r) => {
         if (!live) return;
         setRows(r.rows);
@@ -162,12 +167,12 @@ export default function CustomerList({ onOpen }) {
     return () => {
       live = false;
     };
-  }, [search, segment, sort]);
+  }, [search, segment, sort, range]);
 
   const more = async () => {
     setLoadingMore(true);
     try {
-      const r = await api.crm.list({ search, segment, sort, limit: PAGE, offset: rows.length });
+      const r = await api.crm.list({ search, segment, sort, limit: PAGE, offset: rows.length, ...rangeToIso(range) });
       setRows((x) => [...x, ...r.rows]);
     } catch (e) {
       notifyError(e.message || "Could not load more customers.");
@@ -231,6 +236,7 @@ export default function CustomerList({ onOpen }) {
             <SelectTrigger className="sm:w-52 bg-card" aria-label="Sort customers"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="recent">Most recent flight</SelectItem>
+              <SelectItem value="recent_sale">Last bought (newest)</SelectItem>
               <SelectItem value="value">Highest spend</SelectItem>
               <SelectItem value="bookings">Most bookings</SelectItem>
               <SelectItem value="name">Name A to Z</SelectItem>
@@ -240,6 +246,11 @@ export default function CustomerList({ onOpen }) {
             <Download className="w-4 h-4 mr-1.5" /> Export offers list
           </Button>
         </div>
+      </div>
+
+      <div className="bg-card rounded-2xl border border-border p-4 space-y-2">
+        <p className="text-xs font-semibold text-foreground">Customers who bought between</p>
+        <DateTimeRange idPrefix="customers" range={range} onChange={setRange} today={todayUtc()} />
       </div>
 
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
@@ -277,6 +288,7 @@ export default function CustomerList({ onOpen }) {
                     <span><span className="tabular block text-sm font-semibold text-foreground">{c.bookings_count}</span><span className="text-xs text-muted-foreground">booking{Number(c.bookings_count) === 1 ? "" : "s"}</span></span>
                     <span><span className="tabular block text-sm font-semibold text-foreground">{formatGHS(c.collected)}</span><span className="text-xs text-muted-foreground">paid</span></span>
                     <span className="w-24"><span className="tabular block text-sm font-semibold text-foreground">{c.last_flight || "None"}</span><span className="text-xs text-muted-foreground">last flight</span></span>
+                    <span className="w-28"><span className="tabular block text-sm font-semibold text-foreground">{formatSaleTime(c.last_booked_at)}</span><span className="text-xs text-muted-foreground">last bought</span></span>
                   </span>
                 </button>
               </li>
