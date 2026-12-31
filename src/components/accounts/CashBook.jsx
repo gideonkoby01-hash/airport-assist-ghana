@@ -6,7 +6,7 @@ import { formatGHS } from "@/lib/packages";
 import { downloadCsv, toCsv } from "@/lib/csv";
 import { LoadState, Panel, fmtDate, methodLabel, useLoad } from "./shared";
 
-const METHODS = ["cash", "mobile_money", "card", "corporate_account"];
+const METHODS = ["cash", "mobile_money", "card", "corporate_account", "online"];
 const n = (x) => Number(x) || 0;
 
 export default function CashBook({ from, to }) {

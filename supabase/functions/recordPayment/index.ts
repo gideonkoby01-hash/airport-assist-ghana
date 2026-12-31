@@ -4,8 +4,8 @@ import { HttpError, json, readBody, serve } from '../_shared/http.ts';
 import { emailBookingPassenger } from '../_shared/notify.ts';
 import { smsBookingPassenger, smsPaymentReceipt } from '../_shared/sms.ts';
 
-const METHODS = ['cash', 'mobile_money', 'card', 'corporate_account'];
-const METHOD_LABELS: Record<string, string> = { cash: 'Cash', mobile_money: 'Mobile money', card: 'Card', corporate_account: 'Corporate account' };
+const METHODS = ['cash', 'mobile_money', 'card', 'corporate_account', 'online'];
+const METHOD_LABELS: Record<string, string> = { cash: 'Cash', mobile_money: 'Mobile money', card: 'Card', corporate_account: 'Corporate account', online: 'Online booking' };
 const ghs = (n: unknown) => `GHS ${Number(n).toFixed(2)}`;
 
 // Records one payment. The money moves inside the database (record_payment): one statement checks the

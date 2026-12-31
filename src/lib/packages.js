@@ -66,6 +66,7 @@ export const PAYMENT_METHOD_LABELS = {
   mobile_money: "Mobile Money",
   card: "Card",
   corporate_account: "Corporate Account",
+  online: "Online booking",
 };
 
 export const REPORT_SERVICE_LABELS = {
@@ -79,6 +80,7 @@ export const REPORT_PAYMENT_LABELS = {
   cash: "Cash",
   momo: "MoMo",
   account: "Account",
+  online: "Online",
 };
 
 export const SHIFT_LABELS = {

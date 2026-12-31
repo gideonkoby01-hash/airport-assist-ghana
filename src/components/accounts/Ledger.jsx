@@ -56,7 +56,7 @@ export default function Ledger({ from, to }) {
           <SelectTrigger className="w-44" aria-label="Method"><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All methods</SelectItem><SelectItem value="cash">Cash</SelectItem><SelectItem value="mobile_money">Mobile money</SelectItem>
-            <SelectItem value="card">Card</SelectItem><SelectItem value="corporate_account">Corporate account</SelectItem>
+            <SelectItem value="card">Card</SelectItem><SelectItem value="corporate_account">Corporate account</SelectItem><SelectItem value="online">Online booking</SelectItem>
           </SelectContent>
         </Select>
       </div>

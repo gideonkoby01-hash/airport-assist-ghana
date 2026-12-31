@@ -8,7 +8,7 @@ export const RAMP = ["#e2f5e5", "#bfe8c6", "#94d8a1", "#62bf7b", "#3a9d5d", "#25
 
 export const BAD = "#c8372d"; // critical
 
-export const METHOD_COLOURS = { cash: SERIES[0], mobile_money: SERIES[1], card: SERIES[2], corporate_account: SERIES[3], bank_transfer: SERIES[6] };
+export const METHOD_COLOURS = { cash: SERIES[0], mobile_money: SERIES[1], card: SERIES[2], corporate_account: SERIES[3], online: SERIES[4], bank_transfer: SERIES[6] };
 export const CHANNEL_COLOURS = { online: SERIES[0], walk_in: SERIES[1] };
 export const DIRECTION_COLOURS = { arrival: SERIES[0], departure: SERIES[1] };
 const PACKAGE_COLOURS = { full_arrival: SERIES[0], full_departure: SERIES[1], departure_priority: SERIES[2], porter_only: SERIES[3] };

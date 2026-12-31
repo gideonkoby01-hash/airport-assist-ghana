@@ -19,6 +19,7 @@ export default function ShiftReportSummary({ report }) {
     pos: meetAssist.filter((e) => e.payment_method === "pos").reduce((s, e) => s + (e.amount_paid || 0), 0),
     cash: meetAssist.filter((e) => e.payment_method === "cash").reduce((s, e) => s + (e.amount_paid || 0), 0),
     momo: meetAssist.filter((e) => e.payment_method === "momo").reduce((s, e) => s + (e.amount_paid || 0), 0),
+    online: meetAssist.filter((e) => e.payment_method === "online").reduce((s, e) => s + (e.amount_paid || 0), 0),
     account: meetAssist.filter((e) => e.payment_method === "account").reduce((s, e) => s + (e.amount_paid || 0), 0),
   };
 
@@ -104,6 +105,9 @@ export default function ShiftReportSummary({ report }) {
                   <div className="flex justify-between"><span>POS</span><span className="font-medium">{formatGHS(totalsByMethod.pos)}</span></div>
                   <div className="flex justify-between"><span>Cash</span><span className="font-medium">{formatGHS(totalsByMethod.cash)}</span></div>
                   <div className="flex justify-between"><span>MoMo</span><span className="font-medium">{formatGHS(totalsByMethod.momo)}</span></div>
+                  {totalsByMethod.online > 0 && (
+                    <div className="flex justify-between"><span>Online</span><span className="font-medium">{formatGHS(totalsByMethod.online)}</span></div>
+                  )}
                   {totalsByMethod.account > 0 && (
                     <div className="flex justify-between"><span>Account</span><span className="font-medium">{formatGHS(totalsByMethod.account)}</span></div>
                   )}

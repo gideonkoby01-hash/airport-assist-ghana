@@ -19,7 +19,7 @@ import { isPorterService } from "@/lib/services";
 import { can } from "@/lib/permissions";
 import { acceptsPayments, canAssignPorter, isClosed, nextStatuses, ALL_STATUSES } from "@/lib/bookingRules";
 
-const METHODS = ["cash", "mobile_money", "card", "corporate_account"];
+const METHODS = ["cash", "mobile_money", "card", "corporate_account", "online"];
 
 export default function BookingActions({ booking, user, onUpdated }) {
   const { settings } = useSettings();

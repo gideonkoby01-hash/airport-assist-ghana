@@ -129,11 +129,12 @@ export default function AnalyticsDashboard() {
               <KpiTile label="Average booking value" value={formatGHS(avg(cur))} current={avg(cur)} previous={avg(prev)} />
               <KpiTile label="New customers" value={n(cur.new_customers).toLocaleString("en-GB")} current={cur.new_customers} previous={prev.new_customers} />
             </div>
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3" aria-label="Money received, by how it was paid">
+            <div className="grid grid-cols-2 lg:grid-cols-5 gap-3" aria-label="Money received, by how it was paid">
               <KpiTile label="Received in cash" value={formatGHS(got.cash)} sub={`${share(got.cash, got.total)} of money received`} />
               <KpiTile label="Received by POS" value={formatGHS(got.pos)} sub={`Mobile money ${formatGHS(got.mobile)}, card ${formatGHS(got.card)}`} />
               <KpiTile label="Paid on account" value={formatGHS(got.account)} sub="Corporate accounts" />
-              <KpiTile label="Total received (net of refunds)" value={formatGHS(got.total)} sub="Cash + POS + on account" />
+              <KpiTile label="Online bookings" value={formatGHS(got.online)} sub="Paid on the website or online" />
+              <KpiTile label="Total received (net of refunds)" value={formatGHS(got.total)} sub="Cash + POS + on account + online" />
             </div>
             <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
               <KpiTile label="Completed" value={pctLabel(derived.completion)} current={derived.completion} previous={derived.prevCompletion} sub={`${n(cur.completed)} of ${n(cur.bookings)}`} />

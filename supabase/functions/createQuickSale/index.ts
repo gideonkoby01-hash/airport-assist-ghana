@@ -8,7 +8,7 @@ import { sendSaleReceipts } from '../_shared/saleReceipts.ts';
 import { smsPorter, smsPorterJobDone } from '../_shared/sms.ts';
 import { isPhone } from '../_shared/validation.ts';
 
-const METHODS = ['cash', 'mobile_money', 'card', 'corporate_account'];
+const METHODS = ['cash', 'mobile_money', 'card', 'corporate_account', 'online'];
 
 const MESSAGES: Record<string, string> = {
   package_unavailable: 'That service is not available.',

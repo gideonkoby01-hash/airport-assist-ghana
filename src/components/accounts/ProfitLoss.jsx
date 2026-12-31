@@ -61,7 +61,7 @@ export default function ProfitLoss({ from, to }) {
               <tbody>
                 <tr><td colSpan={2} className="pt-1 pb-1 text-xs font-semibold text-muted-foreground">Income</td></tr>
                 <Line indent label="Payments received" amount={data.collected} />
-                <tr><td colSpan={2} className="pb-2 pl-9 text-xs text-muted-foreground">of which cash {formatGHS(paid.cash)}, POS {formatGHS(paid.pos)} (mobile money {formatGHS(paid.mobile)}, card {formatGHS(paid.card)}){paid.account > 0 ? `, on account ${formatGHS(paid.account)}` : ""}</td></tr>
+                <tr><td colSpan={2} className="pb-2 pl-9 text-xs text-muted-foreground">of which cash {formatGHS(paid.cash)}, POS {formatGHS(paid.pos)} (mobile money {formatGHS(paid.mobile)}, card {formatGHS(paid.card)}){paid.account > 0 ? `, on account ${formatGHS(paid.account)}` : ""}{paid.online > 0 ? `, online ${formatGHS(paid.online)}` : ""}</td></tr>
                 <Line indent label="Less refunds given" amount={data.refunds} minus />
                 <Line bold label="Net income" amount={pl.netIncome} />
                 <tr><td colSpan={2} className="pt-4 pb-1 text-xs font-semibold text-muted-foreground">Commissions</td></tr>

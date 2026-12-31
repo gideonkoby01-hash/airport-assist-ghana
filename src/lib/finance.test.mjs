@@ -55,7 +55,10 @@ test('aged receivables totals', () => {
 
 test('money received by cash, POS (mobile money plus card) and on account', () => {
   const r = receivedByChannel([{ method: 'cash', net: 1300 }, { method: 'mobile_money', net: 300 }, { method: 'card', net: 200 }, { method: 'corporate_account', net: 50 }]);
-  assert.deepEqual(r, { cash: 1300, pos: 500, mobile: 300, card: 200, account: 50, total: 1850 });
-  assert.deepEqual(receivedByChannel([]), { cash: 0, pos: 0, mobile: 0, card: 0, account: 0, total: 0 });
+  assert.deepEqual(r, { cash: 1300, pos: 500, mobile: 300, card: 200, account: 50, online: 0, total: 1850 });
+  assert.deepEqual(receivedByChannel([]), { cash: 0, pos: 0, mobile: 0, card: 0, account: 0, online: 0, total: 0 });
+  const withOnline = receivedByChannel([{ method: 'cash', net: 100 }, { method: 'online', net: 700 }]);
+  assert.equal(withOnline.online, 700);
+  assert.equal(withOnline.total, 800);
   assert.equal(receivedByChannel([{ method: 'cash', net: '25.5' }]).cash, 25.5);
 });

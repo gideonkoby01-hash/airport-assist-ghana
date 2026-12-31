@@ -9,7 +9,7 @@ import { smsBookingPassenger, smsPaymentReceipt } from './sms.ts';
 // Each is sent once (the event key), and a failure is logged, never thrown, so the sale itself is never affected.
 
 const ghs = (n: unknown) => `GHS ${(Number(n) || 0).toFixed(2)}`;
-const METHOD_LABELS: Record<string, string> = { cash: 'Cash', mobile_money: 'Mobile money', card: 'Card', corporate_account: 'Corporate account' };
+const METHOD_LABELS: Record<string, string> = { cash: 'Cash', mobile_money: 'Mobile money', card: 'Card', corporate_account: 'Corporate account', online: 'Online booking' };
 
 /** The figures on the invoice email, worked out from the booking as it stands after the payment. */
 export function invoiceVariables(booking: Record<string, any>, method: string, now: Date = new Date()): Record<string, string> {
